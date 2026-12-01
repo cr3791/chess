@@ -76,7 +76,14 @@ public class PostLoginUI {
                 }
             }
             int gameID = facade.createGame(gameName);
-            String message = String.format("\nYou have successfully created a game!\n\tHere is your game ID: %d\n\n",gameID);
+            ArrayList<GameData> games = facade.getGameList();
+            int gameIndex = 0;
+            for(GameData game : games){
+                if(gameID==game.gameID()){
+                    gameIndex = games.indexOf(game)+1;
+                }
+            }
+            String message = String.format("\nYou have successfully created a game!\n\tHere is your game's number: %d\n\n",gameIndex);
             state.setMessage(message);
         } catch (IndexOutOfBoundsException ex){
             state.setMessage("You have not entered in the correct number of inputs. Please try again!");
@@ -93,7 +100,8 @@ public class PostLoginUI {
             StringBuilder gameList = new StringBuilder();
             if (!games.isEmpty()) {
                 for (GameData game : games) {
-                    gameList.append(String.format("\n\tNAME: %s (ID: %d) --> ", game.gameName(), game.gameID()));
+                    int index = games.indexOf(game)+1;
+                    gameList.append(String.format("\n\t%s - NAME: %s --> ", index, game.gameName()));
                     gameList.append(String.format("White Player: %s | ", game.whiteUsername()));
                     gameList.append(String.format("Black Player: %s", game.blackUsername()));
                 }
@@ -111,10 +119,12 @@ public class PostLoginUI {
 
     private void playGame(List<String> parameters){
         try{
-            int gameID = Integer.parseInt(parameters.get(1));
+            int gameIndex = Integer.parseInt(parameters.get(1));
+            ArrayList<GameData> games = facade.getGameList();
+            GameData getGame = games.get(gameIndex-1);
             String color = parameters.get(2);
             color = checkColor(color);
-            GameData game = facade.playGame(gameID, color);
+            GameData game = facade.playGame(getGame.gameID(), color);
 
             state.setGamePlay();
             state.setGame(game);
@@ -142,8 +152,10 @@ public class PostLoginUI {
 
     private void observeGame(List<String> parameters){
         try{
-            int gameID = Integer.parseInt(parameters.get(1));
-            state.setGame(facade.observeGame(gameID));
+            int gameIndex = Integer.parseInt(parameters.get(1));
+            ArrayList<GameData> games = facade.getGameList();
+            GameData getGame = games.get(gameIndex-1);
+            state.setGame(facade.observeGame(getGame.gameID()));
             state.setGamePlay();
             String message = String.format("\nYou are now observing the game!\n\n");
             state.setMessage(message);
