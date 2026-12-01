@@ -45,7 +45,7 @@ public class PostLoginUI {
     private String help(){
         String create = "\n\tcreate <GAME NAME> - create an new game";
         String list = "\n\tlist - see all games";
-        String join = "\n\tjoin <GAME ID> [WHITE|BLACK] - join an new game as white or black";
+        String join = "\n\tjoin <GAME #> [WHITE|BLACK] - join an new game as white or black";
         String observe = "\n\tobserve <GAME ID> - watch chess match without playing";
         String logout = "\n\tlogout - sign out from account";
         String help = "\n\thelp - see possible commands";
