@@ -18,15 +18,39 @@ public class GamePlayUI {
     public State eval(List<String> inputs, State currentState){
         this.state = currentState;
         switch (inputs.getFirst()) {
-            default:
-                //leave
+            case "help":
+                state.setMessage(help());
+                break;
+            case "redraw":
+                state.setMessage("redraw");
+                break;
+            case "leave":
                 state.setLogIn(state.getUsername());
                 state.setMessage("\nYou have successfully left the game\n\n");
                 break;
-
+            case "move":
+                state.setMessage("move");
+                break;
+            case "resign":
+                state.setMessage("resign");
+                break;
+            case "highlight":
+                state.setMessage("highlight");
+                break;
+            default:
+                state.setMessage("That command is not recognized. Try typing 'help' to see valid commands\n\n");
         }
         return state;
     }
 
+    private String help(){
+        String moveInfo = "\tmove <START><END> - move chess piece to new location (ex: move e2e4)";
+        String highlightInfo = "\thighlight <POSITION> - shows all legal moves for selected position";
+        String redrawInfo = "\tredraw - redraws the board";
+        String resignInfo = "\tresign - forfeit and leave game";
+        String leaveInfo = "\tleave - leave current game";
+        String helpInfo = "\thelp - see possible commands";
+        return String.format("\n%s\n%s\n%s\n%s\n%s\n%s\n\n",moveInfo,highlightInfo,redrawInfo,resignInfo,leaveInfo,helpInfo);
+    }
 
 }

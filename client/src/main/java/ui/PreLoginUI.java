@@ -31,7 +31,7 @@ public class PreLoginUI {
                 state = register(parameters);
                 break;
             default:
-                System.out.println("That command is not recognized. Try typing 'Help' to see valid commands\n");
+                state.setMessage("That command is not recognized. Try typing 'help' to see valid commands\n\n");
         }
         return state;
     }
