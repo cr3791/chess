@@ -22,7 +22,7 @@ public class GamePlayUI {
                 state.setMessage(help());
                 break;
             case "redraw":
-                state.setMessage("redraw");
+                state.setMessage("\nHere is the board!\n\n");
                 break;
             case "leave":
                 state.setLogIn(state.getUsername());
@@ -52,5 +52,4 @@ public class GamePlayUI {
         String helpInfo = "\thelp - see possible commands";
         return String.format("\n%s\n%s\n%s\n%s\n%s\n%s\n\n",moveInfo,highlightInfo,redrawInfo,resignInfo,leaveInfo,helpInfo);
     }
-
 }
