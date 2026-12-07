@@ -1,16 +1,24 @@
 package ui;
 
 import client.websocket.NotificationHandler;
+import client.websocket.WebSocketFacade;
 import websocket.messages.ServerMessage;
 
 import java.util.List;
 
 public class GamePlayUI implements NotificationHandler {
     private final ServerFacade facade;
+    private final WebSocketFacade ws;
     private State state;
-    public GamePlayUI(ServerFacade facade){
+    public GamePlayUI(ServerFacade facade) {
         this.facade = facade;
         state = new State();
+        try {
+            this.ws = new WebSocketFacade("https://localhost:8080", this);
+        } catch (Exception ex) {
+            state.setMessage(ex.getMessage());
+            throw new RuntimeException(ex.getMessage());
+        }
     }
 
     public State eval(List<String> inputs, State currentState){

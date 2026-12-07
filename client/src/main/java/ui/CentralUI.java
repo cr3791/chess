@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Scanner;
 
 import client.websocket.NotificationHandler;
+import client.websocket.WebSocketFacade;
 import websocket.messages.ServerMessage;
 
 public class CentralUI {
@@ -14,6 +15,7 @@ public class CentralUI {
     private PostLoginUI postUI;
     private PreLoginUI preUI;
     private GamePlayUI gpUI;
+    private WebSocketFacade ws;
     private State state;
 
     public CentralUI() {
