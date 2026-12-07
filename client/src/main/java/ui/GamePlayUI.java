@@ -1,13 +1,11 @@
 package ui;
 
-import chess.ChessBoard;
-import chess.ChessPiece;
-import chess.ChessPosition;
-import org.junit.jupiter.params.shadow.com.univocity.parsers.annotations.UpperCase;
+import client.websocket.NotificationHandler;
+import websocket.messages.ServerMessage;
 
 import java.util.List;
 
-public class GamePlayUI {
+public class GamePlayUI implements NotificationHandler {
     private final ServerFacade facade;
     private State state;
     public GamePlayUI(ServerFacade facade){
@@ -41,6 +39,10 @@ public class GamePlayUI {
                 state.setMessage("That command is not recognized. Try typing 'help' to see valid commands\n\n");
         }
         return state;
+    }
+
+    public void notify(ServerMessage serverMessage){
+
     }
 
     private String help(){

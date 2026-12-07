@@ -6,6 +6,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
+import client.websocket.NotificationHandler;
+import websocket.messages.ServerMessage;
+
 public class CentralUI {
     private ServerFacade facade;
     private PostLoginUI postUI;
@@ -13,7 +16,7 @@ public class CentralUI {
     private GamePlayUI gpUI;
     private State state;
 
-    public CentralUI(){
+    public CentralUI() {
         facade = new ServerFacade(8080);
         postUI = new PostLoginUI(facade);
         preUI = new PreLoginUI(facade);

@@ -35,6 +35,9 @@ public class WebSocketFacade extends Endpoint{
             throw new Exception(ex.getMessage());
         }
     }
+    public void loadGame() throws Exception{
+
+    }
 
     @Override
     public void onOpen(Session session, EndpointConfig endpointConfig) {
