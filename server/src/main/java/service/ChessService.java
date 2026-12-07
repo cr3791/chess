@@ -127,7 +127,8 @@ public class ChessService {
             AuthData authData = authDataAccess.getAuthData(authToken);
 
             if(authData!=null){
-                checkIfPlayerTaken(color, game);
+                String username = authData.username();
+                checkIfPlayerTaken(color, game, username);
                 addNewPlayer(color, game.gameID(), authToken);
             } else {
                 throw new UnauthorizedUserException("");
@@ -184,7 +185,7 @@ public class ChessService {
         }
     }
 
-    private void checkIfPlayerTaken(String playerColor, GameData gameData) throws AlreadyTakenException, BadRequestException {
+    private void checkIfPlayerTaken(String playerColor, GameData gameData, String username) throws AlreadyTakenException, BadRequestException {
         try {
             GameData game = gameDataAccess.getGame(gameData.gameID());
 
@@ -192,9 +193,9 @@ public class ChessService {
                 throw new BadRequestException("Game doesn't exist");
             }
 
-            if (playerColor.equals("white") && game.whiteUsername() != null) {
+            if (playerColor.equals("white") && game.whiteUsername() != null && !(game.whiteUsername().equals(username))){
                 throw new AlreadyTakenException("");
-            } else if (playerColor.equals("black") && game.blackUsername() != null) {
+            } else if (playerColor.equals("black") && game.blackUsername() != null && !(game.blackUsername().equals(username))) {
                 throw new AlreadyTakenException("");
             }
         } catch (DataAccessException ex){

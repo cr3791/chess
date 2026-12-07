@@ -86,7 +86,7 @@ public class PostLoginUI {
             String message = String.format("\nYou have successfully created a game!\n\tHere is your game's number: %d\n\n",gameIndex);
             state.setMessage(message);
         } catch (IndexOutOfBoundsException ex){
-            state.setMessage("You have not entered in the correct number of inputs. Please try again!");
+            state.setMessage("You have not entered in the correct number of inputs. Please try again!\n\n");
         } catch (Throwable ex){
             String message = String.format("\n%s",ex.getMessage());
             state.setMessage(message);
@@ -131,9 +131,9 @@ public class PostLoginUI {
             String message = String.format("\nYou have successfully joined the game!\n\n");
             state.setMessage(message);
         } catch (NumberFormatException ex){
-            state.setMessage("Please provide a valid integer for the gameID");
+            state.setMessage("Please provide a valid integer for the gameID\n\n");
         } catch (IndexOutOfBoundsException ex){
-            state.setMessage("You have not entered in the correct number of inputs. Please try again!");
+            state.setMessage("You have not entered in the correct number of inputs. Please try again!\n\n");
         } catch (Throwable ex){
             String message = String.format("\n%s",ex.getMessage());
             state.setMessage(message);
@@ -146,7 +146,7 @@ public class PostLoginUI {
         } else if (color.equalsIgnoreCase("WHITE")){
             return "WHITE";
         } else {
-            throw new Exception("Please enter a valid player color");
+            throw new Exception("Please enter a valid player color\n\n");
         }
     }
 
@@ -160,9 +160,9 @@ public class PostLoginUI {
             String message = String.format("\nYou are now observing the game!\n\n");
             state.setMessage(message);
         } catch (NumberFormatException ex){
-            state.setMessage("Please provide a valid integer for the gameID");
+            state.setMessage("Please provide a valid integer for the gameID\n\n");
         } catch (IndexOutOfBoundsException ex){
-            state.setMessage("You have not entered in the correct number of inputs. Please try again!");
+            state.setMessage("You have not entered in the correct number of inputs. Please try again!\n\n");
         } catch (Throwable ex){
             String message = String.format("\n%s",ex.getMessage());
             state.setMessage(message);
