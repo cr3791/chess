@@ -11,12 +11,12 @@ import java.util.List;
 public class PostLoginUI {
     private final ServerFacade facade;
     private State state;
-    private final WebSocketFacade ws;
+    //private final WebSocketFacade ws;
 
-    public PostLoginUI(ServerFacade facade, WebSocketFacade ws){
+    public PostLoginUI(ServerFacade facade){ //add ws back
         this.facade = facade;
         this.state = new State();
-        this.ws = ws;
+        //this.ws = ws;
     }
 
     public State eval(List<String> parameters, State currentState){
@@ -133,7 +133,8 @@ public class PostLoginUI {
 
             state.setGamePlay();
             state.setGame(game);
-            String message = String.format("\nYou have successfully joined the game!\n\n");
+            state.makeBoard();
+            String message = "\nYou have successfully joined the game!\n\n";
             state.setMessage(message);
         } catch (NumberFormatException ex){
             state.setMessage("Please provide a valid integer for the gameID\n\n");
@@ -162,7 +163,7 @@ public class PostLoginUI {
             GameData getGame = games.get(gameIndex-1);
             state.setGame(facade.observeGame(getGame.gameID()));
             state.setGamePlay();
-            String message = String.format("\nYou are now observing the game!\n\n");
+            String message = "\nYou are now observing the game!\n\n";
             state.setMessage(message);
         } catch (NumberFormatException ex){
             state.setMessage("Please provide a valid integer for the gameID\n\n");

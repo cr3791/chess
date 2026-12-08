@@ -12,6 +12,7 @@ public class State {
     private String username;
     private String message;
     private GameData currentGame;
+    private String[][] displayGame = new String[10][10];
 
     public State(){
         state = "Logged Out";
@@ -72,30 +73,34 @@ public class State {
         return currentGame;
     }
 
-    public String drawGame(){
+    public void makeBoard(){
         ChessBoard board = currentGame.game().getBoard();
-        String[][] drawBoard = new String[10][10];
 
         for(int row = 0; row < 10; row++){
             for(int col = 0; col < 10; col++){
                 if(row == 0 | row == 9 | col == 0 | col == 9){
-                    drawBoard[row][col] = addBorder(row,col);
+                    displayGame[row][col] = addBorder(row,col);
                 } else if(board.getPiece(new ChessPosition(row,col))!= null){
-                    drawBoard[row][col] = addPiece(row,col,board);
+                    displayGame[row][col] = addPiece(row,col,board);
                 } else {
-                    drawBoard[row][col] = addBackground(row,col);
+                    displayGame[row][col] = addBackground(row,col);
                 }
             }
         }
-
-        String color = checkTeam();
-        if(color.equals("BLACK")){
-            drawBoard = flipBoard(drawBoard);
-        }
-        return buildBoard(drawBoard);
     }
 
-    private String[][] flipBoard(String[][] boardPieces){
+    public String drawGame(){
+        String color = checkTeam();
+        if(color.equals("BLACK")){
+            return buildBoard(flipBoard(displayGame));
+        }
+        return buildBoard(displayGame);
+    }
+
+    private String[][] flipBoard(String[][] displayGame){
+
+        String[][] boardPieces = displayGame.clone();
+
         for(int row = 0; row < 5; row++){
             for(int col = 0; col < 10; col++){
                 String save = boardPieces[row][col];
@@ -104,6 +109,25 @@ public class State {
             }
         }
         return boardPieces;
+    }
+
+    public void highlightPiece(int row, int col){
+        String square = displayGame[row][col];
+        String[] splitString = square.split("(?<=m)");
+        String text = splitString[splitString.length-1];
+        String updatedString = "";
+
+        if((row+col)%2==0){
+            String textColor = String.format("%s",EscapeSequences.SET_TEXT_COLOR_BLACK);
+            String background = String.format("%s",EscapeSequences.SET_BG_COLOR_DARK_GREEN);
+            updatedString = String.format("%s%s%s",background,textColor,text);
+        } else {
+            String textColor = String.format("%s",EscapeSequences.SET_TEXT_COLOR_WHITE);
+            String background = String.format("%s",EscapeSequences.SET_BG_COLOR_GREEN);
+            updatedString = String.format("%s%s%s",background,textColor,text);
+        }
+
+        displayGame[row][col] = updatedString;
     }
 
     private String buildBoard(String[][] boardPieces){

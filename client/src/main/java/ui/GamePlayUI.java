@@ -13,12 +13,12 @@ import java.util.List;
 
 public class GamePlayUI implements NotificationHandler {
     private final ServerFacade facade;
-    private final WebSocketFacade ws;
+    //private final WebSocketFacade ws;
     private State state;
-    public GamePlayUI(ServerFacade facade, WebSocketFacade ws) {
+    public GamePlayUI(ServerFacade facade) { //add ws back
         this.facade = facade;
         state = new State();
-        this.ws = ws;
+        //this.ws = ws;
     }
 
     public State eval(List<String> inputs, State currentState){
@@ -41,7 +41,7 @@ public class GamePlayUI implements NotificationHandler {
                 state.setMessage("resign");
                 break;
             case "highlight":
-                state.setMessage("highlight");
+                highlight(inputs.get(1));
                 break;
             default:
                 state.setMessage("That command is not recognized. Try typing 'help' to see valid commands\n\n");
@@ -65,18 +65,22 @@ public class GamePlayUI implements NotificationHandler {
             ChessPosition position = getPosition(positions);
 
             Collection<ChessMove> moves = game.validMoves(position);
-
+            for (ChessMove move : moves){
+                state.highlightPiece(move.getEndPosition().getRow(),move.getEndPosition().getColumn());
+            }
         } catch (Exception ex){
             state.setMessage(ex.getMessage());
         }
 
     }
 
-    private void validateInputs(int length, String positions) throws Exception{
-        if(positions.length()!=length){
+    private void validateInputs(int length, String positions) throws Exception {
+        if (positions.length() != length) {
             throw new Exception("Please enter the proper number of inputs\n\n");
-        } else if (!positions.matches("[a-hA-H][1-8][a-hA-H][1-8]")){
-            throw new Exception("Please enter a valid chess move");
+        } else if (length == 2 && !positions.matches("[a-hA-H][1-8]")) {
+            throw new Exception("Please enter a valid chess position");
+        } else if (length == 4 && !positions.matches("[a-hA-H][1-8][a-hA-H][1-8]")) {
+            throw new Exception("Please enter a valid chess position");
         }
     }
 

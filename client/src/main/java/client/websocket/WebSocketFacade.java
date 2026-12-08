@@ -21,11 +21,9 @@ public class WebSocketFacade extends Endpoint{
         try{
             url = url.replace("https","ws");
             URI socketURI = new URI(url+"/ws");
-            this.notiHandler = notiHandler;
 
             WebSocketContainer container = ContainerProvider.getWebSocketContainer();
             this.session = container.connectToServer(this, socketURI);
-
 
         } catch (DeploymentException | IOException | URISyntaxException ex){
             throw new Exception(ex.getMessage());
