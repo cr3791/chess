@@ -9,6 +9,7 @@ import model.*;
 import io.javalin.*;
 import io.javalin.http.Context;
 import request.JoinGameRequest;
+import server.websocket.WebSocketHandler;
 import service.ChessService;
 
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ import java.util.Map;
 public class Server {
     private final ChessService service;
     private final Javalin javalin;
+    private final WebSocketHandler wsHandler;
 
     public Server() {
         try {
@@ -24,6 +26,9 @@ public class Server {
         } catch (DataAccessException ex){
             throw new RuntimeException("Couldn't make Service");
         }
+
+        wsHandler = new WebSocketHandler();
+
         // Register your endpoints and exception handlers here.
         javalin = Javalin.create(config -> config.staticFiles.add("web"))
                 .delete("/db", this::clearData)
@@ -32,7 +37,12 @@ public class Server {
                 .delete("/session", this::logOut)
                 .get("/game", this::listGames)
                 .post("/game", this::createGame)
-                .put("/game", this::joinGame);
+                .put("/game", this::joinGame)
+                .ws("/ws", ws -> {
+                    ws.onConnect(wsHandler);
+                    ws.onMessage(wsHandler);
+                    ws.onClose(wsHandler);
+                });
     }
 
     public int run(int desiredPort) {
