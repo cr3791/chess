@@ -4,6 +4,8 @@ import com.google.gson.Gson;
 import io.javalin.websocket.*;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.UserGameCommand;
+import org.eclipse.jetty.websocket.api.Session;
+import websocket.messages.ServerMessage;
 
 import java.io.IOException;
 
@@ -26,13 +28,21 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         try{
             UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
             switch (command.getCommandType()){
+                case CONNECT -> connect(command.getGameID(),command.getAuthToken(), ctx.session);
                 //case LEAVE -> break;
                 //case RESIGN -> break;
                 //case MAKE_MOVE -> break;
             }
-        } catch (Exception ex){
+        } catch (IOException ex){
             ex.printStackTrace();
         }
+    }
+
+    private void connect(int gameID, String authToken, Session session) throws IOException {
+        connections.add(gameID, session);
+        var notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
+
+        connections.broadcast(gameID, session, notification);
     }
 
     private void leave(){}

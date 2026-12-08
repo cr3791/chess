@@ -1,5 +1,6 @@
 package ui;
 
+import client.websocket.WebSocketFacade;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import model.*;
@@ -17,10 +18,16 @@ public class ServerFacade {
     private final HttpClient client = HttpClient.newHttpClient();
     private final String serverURL;
     private String authToken;
+    private WebSocketFacade wsFacade;
 
-    public ServerFacade(int port){
+    public ServerFacade(int port) throws Exception{
         serverURL = "http://localhost:"+port;
         authToken = null;
+        try {
+            this.wsFacade = new WebSocketFacade(serverURL);
+        } catch (Exception ex){
+            System.out.println("WebSocketFacade failed");
+        }
     }
 
     public String register(UserData userData) throws Exception{
@@ -64,6 +71,7 @@ public class ServerFacade {
         JoinGame joinGameRequest = new JoinGame(color, gameID);
         var request = buildRequest("PUT","/game",joinGameRequest);
         var response = sendRequest(request);
+        wsFacade.connectGame("asdfasdf", gameID);
         checkResponse(response);
 
         ArrayList<GameData> gameList = getGameList();
