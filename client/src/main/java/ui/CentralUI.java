@@ -15,15 +15,21 @@ public class CentralUI {
     private PostLoginUI postUI;
     private PreLoginUI preUI;
     private GamePlayUI gpUI;
-    private WebSocketFacade ws;
+    private final WebSocketFacade ws;
     private State state;
 
     public CentralUI() {
         facade = new ServerFacade(8080);
-        postUI = new PostLoginUI(facade);
+        try {
+            ws = new WebSocketFacade("https://localhost:8080");
+        } catch (Exception ex){
+            throw new RuntimeException(ex.getMessage());
+        }
+        postUI = new PostLoginUI(facade, ws);
         preUI = new PreLoginUI(facade);
-        gpUI = new GamePlayUI(facade);
+        gpUI = new GamePlayUI(facade, ws);
         state = new State();
+        ws.addMessageHandler(gpUI);
     }
 
     public void run(){

@@ -15,7 +15,7 @@ public class WebSocketFacade extends Endpoint{
     Session session;
     NotificationHandler notiHandler;
 
-    public WebSocketFacade(String url, NotificationHandler notiHandler) throws Exception {
+    public WebSocketFacade(String url) throws Exception {
         try{
             url = url.replace("https","ws");
             URI socketURI = new URI(url+"/ws");
@@ -24,16 +24,20 @@ public class WebSocketFacade extends Endpoint{
             WebSocketContainer container = ContainerProvider.getWebSocketContainer();
             this.session = container.connectToServer(this, socketURI);
 
-            this.session.addMessageHandler(new MessageHandler.Whole<String>(){
-                @Override
-                public void onMessage(String message){
-                    ServerMessage serverMessage = new Gson().fromJson(message, ServerMessage.class);
-                    notiHandler.notify(serverMessage);
-                }
-            });
+
         } catch (DeploymentException | IOException | URISyntaxException ex){
             throw new Exception(ex.getMessage());
         }
+    }
+
+    public void addMessageHandler(NotificationHandler notificationHandler){
+        this.session.addMessageHandler(new MessageHandler.Whole<String>(){
+            @Override
+            public void onMessage(String message){
+                ServerMessage serverMessage = new Gson().fromJson(message, ServerMessage.class);
+                notiHandler.notify(serverMessage);
+            }
+        });
     }
 
     public void loadGame() throws Exception{

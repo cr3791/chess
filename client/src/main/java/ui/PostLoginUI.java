@@ -1,19 +1,22 @@
 package ui;
 
 import client.websocket.NotificationHandler;
+import client.websocket.WebSocketFacade;
 import model.GameData;
 import websocket.messages.ServerMessage;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class PostLoginUI implements NotificationHandler {
+public class PostLoginUI {
     private final ServerFacade facade;
     private State state;
+    private final WebSocketFacade ws;
 
-    public PostLoginUI(ServerFacade facade){
+    public PostLoginUI(ServerFacade facade, WebSocketFacade ws){
         this.facade = facade;
         this.state = new State();
+        this.ws = ws;
     }
 
     public State eval(List<String> parameters, State currentState){
@@ -42,10 +45,6 @@ public class PostLoginUI implements NotificationHandler {
                 System.out.println("That command is not recognized. Try typing 'Help' to see valid commands\n\n");
         }
         return state;
-    }
-
-    public void notify(ServerMessage serverMessage){
-
     }
 
     private String help(){
