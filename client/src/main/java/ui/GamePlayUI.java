@@ -1,10 +1,14 @@
 package ui;
 
+import chess.ChessGame;
 import chess.ChessMove;
+import chess.ChessPosition;
 import client.websocket.NotificationHandler;
 import client.websocket.WebSocketFacade;
 import websocket.messages.ServerMessage;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 public class GamePlayUI implements NotificationHandler {
@@ -49,6 +53,43 @@ public class GamePlayUI implements NotificationHandler {
 
     }
 
+    private void move(){}
+
+    private void resign(){}
+
+    private void highlight(String positions){
+        try{
+            ChessGame game = state.getGameData().game();
+            validateInputs(2,positions);
+
+            ChessPosition position = getPosition(positions);
+
+            Collection<ChessMove> moves = game.validMoves(position);
+
+        } catch (Exception ex){
+            state.setMessage(ex.getMessage());
+        }
+
+    }
+
+    private void validateInputs(int length, String positions) throws Exception{
+        if(positions.length()!=length){
+            throw new Exception("Please enter the proper number of inputs\n\n");
+        } else if (!positions.matches("[a-hA-H][1-8][a-hA-H][1-8]")){
+            throw new Exception("Please enter a valid chess move");
+        }
+    }
+
+    private ChessPosition getPosition(String position) {
+        char[] index = position.toCharArray();
+        int row = index[1]-'0';
+
+        index[0] = Character.toUpperCase(index[0]);
+        int col = index[0]-'@';
+
+        return new ChessPosition(row,col);
+    }
+
     private String help(){
         String moveInfo = "\tmove <START><END> - move chess piece to new location (ex: move e2e4)";
         String highlightInfo = "\thighlight <POSITION> - shows all legal moves for selected position";
@@ -58,12 +99,4 @@ public class GamePlayUI implements NotificationHandler {
         String helpInfo = "\thelp - see possible commands";
         return String.format("\n%s\n%s\n%s\n%s\n%s\n%s\n\n",moveInfo,highlightInfo,redrawInfo,resignInfo,leaveInfo,helpInfo);
     }
-
-    /*
-
-    private void ChessMove(String input){
-
-    }
-
-     */
 }
