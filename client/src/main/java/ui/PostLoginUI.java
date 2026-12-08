@@ -11,12 +11,12 @@ import java.util.List;
 public class PostLoginUI {
     private final ServerFacade facade;
     private State state;
-    //private final WebSocketFacade ws;
+    private final WebSocketFacade ws;
 
-    public PostLoginUI(ServerFacade facade){ //add ws back
+    public PostLoginUI(ServerFacade facade, WebSocketFacade ws){
         this.facade = facade;
         this.state = new State();
-        //this.ws = ws;
+        this.ws = ws;
     }
 
     public State eval(List<String> parameters, State currentState){

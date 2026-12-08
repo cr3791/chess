@@ -13,12 +13,12 @@ import java.util.List;
 
 public class GamePlayUI implements NotificationHandler {
     private final ServerFacade facade;
-    //private final WebSocketFacade ws;
+    private final WebSocketFacade ws;
     private State state;
-    public GamePlayUI(ServerFacade facade) { //add ws back
+    public GamePlayUI(ServerFacade facade, WebSocketFacade ws) {
         this.facade = facade;
         state = new State();
-        //this.ws = ws;
+        this.ws = ws;
     }
 
     public State eval(List<String> inputs, State currentState){
@@ -76,11 +76,11 @@ public class GamePlayUI implements NotificationHandler {
 
     private void validateInputs(int length, String positions) throws Exception {
         if (positions.length() != length) {
-            throw new Exception("Please enter the proper number of inputs\n\n");
+            throw new Exception("\nPlease check your inputs\n\n");
         } else if (length == 2 && !positions.matches("[a-hA-H][1-8]")) {
-            throw new Exception("Please enter a valid chess position");
+            throw new Exception("\nPlease enter a valid chess position\n\n");
         } else if (length == 4 && !positions.matches("[a-hA-H][1-8][a-hA-H][1-8]")) {
-            throw new Exception("Please enter a valid chess position");
+            throw new Exception("\nPlease enter a valid chess position\n\n");
         }
     }
 
