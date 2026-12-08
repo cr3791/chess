@@ -167,6 +167,7 @@ public class Server {
             GameData gameData = new Gson().fromJson(ctx.body(), GameData.class);
             JoinGameRequest joinGame = new Gson().fromJson(ctx.body(), JoinGameRequest.class);
             service.joinGame(authToken, gameData, joinGame.playerColor());
+
         } catch (BadRequestException ex){
             ctx.status(400);
             String error = new Gson().toJson(Map.of("message", "Error: bad request"));

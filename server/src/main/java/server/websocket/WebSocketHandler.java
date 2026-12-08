@@ -29,8 +29,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
             switch (command.getCommandType()){
                 case CONNECT -> connect(command.getGameID(),command.getAuthToken(), ctx.session);
-                //case LEAVE -> break;
-                //case RESIGN -> break;
+                case LEAVE -> leave(command.getGameID(),command.getAuthToken(), ctx.session);
+                case RESIGN -> resign(command.getGameID(),command.getAuthToken(), ctx.session);
                 //case MAKE_MOVE -> break;
             }
         } catch (IOException ex){
@@ -45,9 +45,19 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connections.broadcast(gameID, session, notification);
     }
 
-    private void leave(){}
+    private void leave(int gameID, String authToken, Session session)throws IOException {
+        connections.remove(gameID, session);
+        var notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
 
-    private void resign(){}
+        connections.broadcast(gameID, session, notification);
+    }
+
+    private void resign(int gameID, String authToken, Session session)throws IOException {
+        connections.remove(gameID, session);
+        var notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
+
+        connections.broadcast(gameID, session, notification);
+    }
 
     private void makeMove(){}
 }
