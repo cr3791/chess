@@ -11,20 +11,26 @@ public class ConnectionManager {
     public final ConcurrentHashMap<Integer, ArrayList<Session>> connections = new ConcurrentHashMap<>();
 
     public void add(int gameID, Session sesh){
-        connections.put(gameID,)
+        if(!connections.containsKey(gameID)) {
+            connections.put(gameID, new ArrayList<>());
+        }
+        connections.get(gameID).add(sesh);
     }
 
-    public void broadcast(Session excludeSession, ServerMessage serverMessage) throws IOException {
+    public void remove(int gameID, Session sesh){
+        if(connections.containsKey(gameID)) {
+            connections.get(gameID).remove(sesh);
+        }
+    }
+
+    public void broadcast(int gameID, Session excludeSession, ServerMessage serverMessage) throws IOException {
         String message = serverMessage.toString();
-        for (ArrayList<Session> sessions : connections.values()){
-            for(Session sesh : sessions){
-                if(sesh.isOpen()){
-                    if(!sesh.equals(excludeSession)){
-                        sesh.getRemote().sendString(message);
-                    }
+        for(Session sesh : connections.get(gameID)){
+            if(sesh.isOpen()){
+                if(!sesh.equals(excludeSession)){
+                    sesh.getRemote().sendString(message);
                 }
             }
-
         }
     }
 }

@@ -35,6 +35,7 @@ public class WebSocketFacade extends Endpoint{
             throw new Exception(ex.getMessage());
         }
     }
+
     public void loadGame() throws Exception{
 
     }

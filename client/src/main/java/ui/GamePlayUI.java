@@ -1,5 +1,6 @@
 package ui;
 
+import chess.ChessMove;
 import client.websocket.NotificationHandler;
 import client.websocket.WebSocketFacade;
 import websocket.messages.ServerMessage;
@@ -62,4 +63,12 @@ public class GamePlayUI implements NotificationHandler {
         String helpInfo = "\thelp - see possible commands";
         return String.format("\n%s\n%s\n%s\n%s\n%s\n%s\n\n",moveInfo,highlightInfo,redrawInfo,resignInfo,leaveInfo,helpInfo);
     }
+
+    /*
+
+    private void ChessMove(String input){
+
+    }
+
+     */
 }
