@@ -1,7 +1,9 @@
 package client.websocket;
 
+import chess.ChessMove;
 import com.google.gson.Gson;
 import jdk.jshell.spi.ExecutionControl;
+import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
 import jakarta.websocket.*;
@@ -40,8 +42,35 @@ public class WebSocketFacade extends Endpoint{
         });
     }
 
-    public void loadGame() throws Exception{
+    public void connectGame(String authToken, int gameID) throws Exception{
+        try{
+            var command = new UserGameCommand(UserGameCommand.CommandType.CONNECT,authToken,gameID);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
+        } catch(IOException ex){
+            throw new Exception(ex.getMessage());
+        }
+    }
 
+    public void makeMove(ChessMove move){
+
+    }
+
+    public void leaveGame(String authToken, int gameID) throws Exception{
+        try{
+            var command = new UserGameCommand(UserGameCommand.CommandType.LEAVE,authToken,gameID);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
+        } catch(IOException ex){
+            throw new Exception(ex.getMessage());
+        }
+    }
+
+    public void resignGame(String authToken, int gameID) throws Exception{
+        try{
+            var command = new UserGameCommand(UserGameCommand.CommandType.RESIGN,authToken,gameID);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
+        } catch(IOException ex){
+            throw new Exception(ex.getMessage());
+        }
     }
 
     @Override
