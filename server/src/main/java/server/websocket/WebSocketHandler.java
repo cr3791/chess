@@ -92,10 +92,18 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void leave(int gameID, String authToken, Session session)throws IOException {
-        connections.remove(gameID, session);
-        var notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
-
-        connections.broadcast(gameID, session, notification);
+        try {
+            String message = wsService.leave(gameID, authToken);
+            var notification = new NotificationServerMessage(message);
+            connections.remove(gameID, session);
+            connections.broadcast(gameID, session, notification);
+        } catch (DataAccessException ex){
+            String gson = new Gson().toJson(new ErrorServerMessage("\nPlease input correct information\n\n"));
+            session.getRemote().sendString(gson);
+        } catch (IOException ex){
+            String gson = new Gson().toJson(new ErrorServerMessage("\nThere was a problem with the Session. Please try again.\n\n"));
+            session.getRemote().sendString(gson);
+        }
     }
 
     private void resign(int gameID, String authToken, Session session)throws IOException {

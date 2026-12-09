@@ -78,6 +78,17 @@ public class WebSocketService {
         }
     }
 
+    public String leave(int gameID, String authToken) throws DataAccessException{
+        try {
+            String username = getUsername(authToken);
+            GameData gameData = getGame(gameID);
+
+            return String.format("%s has left the '%s' game",username,gameData.gameName());
+        } catch (DataAccessException ex){
+            throw new DataAccessException("Bad Inputs");
+        }
+    }
+
     public String checkCheckmate(int gameID) throws DataAccessException {
         try{
             GameData gameData = getGame(gameID);
