@@ -40,6 +40,7 @@ public class WebSocketService {
             throw new DataAccessException("Please input the proper information");
         }
     }
+
     public GameData loadGame(int gameID) throws DataAccessException{
         GameData game = gameDAO.getGame(gameID);
         if (game!=null){
@@ -47,11 +48,21 @@ public class WebSocketService {
         }
         throw new DataAccessException("No game exists");
     }
-    public String makeMove(int gameID, String authToken, ChessMove move) throws DataAccessException, InvalidMoveException {
+
+    public String makeMove(int gameID, String authToken, ChessMove move) throws DataAccessException, InvalidMoveException, CheckmateMoveException {
         try{
             String username = getUsername(authToken);
             GameData gameData = getGame(gameID);
             ChessGame game = gameData.game();
+
+            if(game.isInCheckmate(game.getTeamTurn())){
+                throw new CheckmateMoveException("You are in checkmate");
+            }
+
+            ChessPiece checkPiece = game.getBoard().getPiece(move.getStartPosition());
+            if(checkPiece!=null && checkPiece.getTeamColor()!=game.getTeamTurn()){
+                throw new InvalidMoveException("This move is illegal");
+            }
 
             game.makeMove(move);
             ChessPiece piece = game.getBoard().getPiece(move.getEndPosition());
@@ -64,6 +75,22 @@ public class WebSocketService {
             throw new DataAccessException("Bad Inputs");
         } catch (InvalidMoveException e) {
             throw new InvalidMoveException("This move is illegal");
+        }
+    }
+
+    public String checkCheckmate(int gameID) throws DataAccessException {
+        try{
+            GameData gameData = getGame(gameID);
+            ChessGame game = gameData.game();
+
+            if(game.isInCheckmate(ChessGame.TeamColor.BLACK)){
+                return "Black";
+            } else if (game.isInCheckmate(ChessGame.TeamColor.WHITE)){
+                return "White";
+            }
+            return null;
+        } catch (DataAccessException ex){
+            throw new DataAccessException("Bad Inputs");
         }
     }
 

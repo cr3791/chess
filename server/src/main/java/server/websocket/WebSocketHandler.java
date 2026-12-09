@@ -106,6 +106,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void makeMove(int gameID, String authToken, Session session, ChessMove move) throws IOException {
+        //add a boolean for checkmate check
         try{
             String message = wsService.makeMove(gameID, authToken, move);
             var notification = new NotificationServerMessage(message);
@@ -115,7 +116,16 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             var loadServer = new LoadServerMessage(game);
             String gson = new Gson().toJson(loadServer);
             session.getRemote().sendString(gson);
-            connections.broadcast(gameID,session,loadServer);
+            connections.broadcast(gameID, session, loadServer);
+
+            String checkmate = wsService.checkCheckmate(gameID);
+            if(checkmate!=null){
+                String checkMessage = String.format("%s is in checkmate!",checkmate);
+                var checkNotification = new NotificationServerMessage(checkMessage);
+                String checkGson = new Gson().toJson(checkNotification);
+                session.getRemote().sendString(checkGson);
+                connections.broadcast(gameID, session, checkNotification);
+            }
         } catch (DataAccessException ex){
             String gson = new Gson().toJson(new ErrorServerMessage("\nPlease input correct information\n\n"));
             session.getRemote().sendString(gson);
@@ -124,6 +134,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             session.getRemote().sendString(gson);
         } catch (InvalidMoveException ex) {
             String gson = new Gson().toJson(new ErrorServerMessage("\nYour move was invalid. Please try again.\n\n"));
+            session.getRemote().sendString(gson);
+        } catch (CheckmateMoveException ex){
+            String gson = new Gson().toJson(new ErrorServerMessage("\nYou are in checkmate and cannot move.\n\n"));
             session.getRemote().sendString(gson);
         }
     }
