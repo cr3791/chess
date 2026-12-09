@@ -1,5 +1,7 @@
 package server.websocket;
 
+import chess.ChessMove;
+import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import dataaccess.DataAccessException;
 import dataaccess.sql.MySQLAuthDataAccess;
@@ -9,6 +11,7 @@ import io.javalin.websocket.*;
 import model.GameData;
 import model.UserData;
 import org.jetbrains.annotations.NotNull;
+import websocket.commands.MoveUserGameCommand;
 import websocket.commands.UserGameCommand;
 import org.eclipse.jetty.websocket.api.Session;
 import websocket.messages.ErrorServerMessage;
@@ -48,10 +51,19 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         try{
             UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
             switch (command.getCommandType()){
-                case CONNECT -> connect(command.getGameID(),command.getAuthToken(), ctx.session);
-                case LEAVE -> leave(command.getGameID(),command.getAuthToken(), ctx.session);
-                case RESIGN -> resign(command.getGameID(),command.getAuthToken(), ctx.session);
-                //case MAKE_MOVE -> break;
+                case CONNECT:
+                    connect(command.getGameID(),command.getAuthToken(), ctx.session);
+                    break;
+                case LEAVE:
+                    leave(command.getGameID(),command.getAuthToken(), ctx.session);
+                    break;
+                case RESIGN:
+                    resign(command.getGameID(),command.getAuthToken(), ctx.session);
+                    break;
+                case MAKE_MOVE:
+                    MoveUserGameCommand moveCommand = new Gson().fromJson(ctx.message(), MoveUserGameCommand.class);
+                    makeMove(moveCommand.getGameID(),moveCommand.getAuthToken(), ctx.session, moveCommand.getMove());
+                    break;
             }
         } catch (IOException ex){
             ex.printStackTrace();
@@ -93,5 +105,24 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connections.broadcast(gameID, session, notification);
     }
 
-    private void makeMove(){}
+    private void makeMove(int gameID, String authToken, Session session, ChessMove move) throws IOException {
+        try{
+            String message = wsService.makeMove(gameID, authToken, move);
+            var notification = new NotificationServerMessage(message);
+            connections.broadcast(gameID, session, notification);
+
+            GameData game = wsService.loadGame(gameID);
+            String gson = new Gson().toJson(new LoadServerMessage(game));
+            session.getRemote().sendString(gson);
+        } catch (DataAccessException ex){
+            String gson = new Gson().toJson(new ErrorServerMessage("\nPlease input correct information\n\n"));
+            session.getRemote().sendString(gson);
+        } catch (IOException ex){
+            String gson = new Gson().toJson(new ErrorServerMessage("\nThere was a problem with the Session. Please try again.\n\n"));
+            session.getRemote().sendString(gson);
+        } catch (InvalidMoveException ex) {
+            String gson = new Gson().toJson(new ErrorServerMessage("\nYour move was invalid. Please try again.\n\n"));
+            session.getRemote().sendString(gson);
+        }
+    }
 }

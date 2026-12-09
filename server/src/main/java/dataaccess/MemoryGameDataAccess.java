@@ -48,6 +48,11 @@ public class MemoryGameDataAccess implements GameDataAccess{
 
     }
 
+    @Override
+    public void makeMove(int gameID, String game) throws DataAccessException {
+
+    }
+
     private int generateGameID(){
         return gameIDGenerator.getAndIncrement();
     }

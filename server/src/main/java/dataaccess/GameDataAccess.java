@@ -9,4 +9,6 @@ public interface GameDataAccess {
     GameData getGame(int gameID) throws DataAccessException;
     void addWhitePlayer(String username, int gameID) throws DataAccessException;
     void addBlackPlayer(String username, int gameID) throws DataAccessException;
+
+    void makeMove(int gameID, String game) throws DataAccessException;
 }

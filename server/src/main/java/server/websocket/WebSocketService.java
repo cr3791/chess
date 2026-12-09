@@ -1,5 +1,7 @@
 package server.websocket;
 
+import chess.*;
+import com.google.gson.Gson;
 import dataaccess.AuthDataAccess;
 import dataaccess.DataAccessException;
 import dataaccess.GameDataAccess;
@@ -21,22 +23,11 @@ public class WebSocketService {
     }
     public String connect(int gameID, String authToken) throws DataAccessException {
         try {
-            ArrayList<AuthData> authList = authDAO.getAuthDataList();
-            String username = "";
-            for(AuthData auth : authList){
-                if(authToken.equals(auth.authToken())){
-                    username = auth.username();
-                }
-            }
-            if(username.equals("")){
-                throw new DataAccessException("wrong auth token");
-            }
+            String username = getUsername(authToken);
 
             String color = "";
-            GameData game = gameDAO.getGame(gameID);
-            if (game==null){
-                throw new DataAccessException("Use proper inputs");
-            }
+            GameData game = getGame(gameID);
+
             if(username.equals(game.whiteUsername())){
                 color = "white";
             } else if (username.equals(game.blackUsername())){
@@ -55,5 +46,58 @@ public class WebSocketService {
             return game;
         }
         throw new DataAccessException("No game exists");
+    }
+    public String makeMove(int gameID, String authToken, ChessMove move) throws DataAccessException, InvalidMoveException {
+        try{
+            String username = getUsername(authToken);
+            GameData gameData = getGame(gameID);
+            ChessGame game = gameData.game();
+
+            game.makeMove(move);
+            ChessPiece piece = game.getBoard().getPiece(move.getEndPosition());
+            String startPosition = convertPosition(move.getStartPosition());
+            String endPosition = convertPosition(move.getEndPosition());
+            gameDAO.makeMove(gameID, new Gson().toJson(game));
+
+            return String.format("%s moved %s from %s to %s", username, piece.getPieceType(),startPosition,endPosition);
+        } catch (DataAccessException ex){
+            throw new DataAccessException("Bad Inputs");
+        } catch (InvalidMoveException e) {
+            throw new InvalidMoveException("This move is illegal");
+        }
+    }
+
+    private String getUsername(String authToken) throws DataAccessException{
+        ArrayList<AuthData> authList = authDAO.getAuthDataList();
+        String username = "";
+        for(AuthData auth : authList){
+            if(authToken.equals(auth.authToken())){
+                username = auth.username();
+            }
+        }
+        if(username.equals("")){
+            throw new DataAccessException("wrong auth token");
+        }
+        return username;
+    }
+
+    private GameData getGame(int gameID) throws DataAccessException{
+        GameData game = gameDAO.getGame(gameID);
+        if (game==null){
+            throw new DataAccessException("Use proper inputs");
+        }
+        return game;
+    }
+
+    private String convertPosition(ChessPosition position){
+        int col = position.getColumn();
+        int row = position.getRow();
+
+        char colChar = convertCol(col);
+        return String.format("%c%d", colChar,row);
+    }
+
+    private char convertCol(int col){
+        return (char)(col+64);
     }
 }

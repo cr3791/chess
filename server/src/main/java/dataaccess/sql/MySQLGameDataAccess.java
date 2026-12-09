@@ -129,6 +129,20 @@ public class MySQLGameDataAccess implements GameDataAccess {
         }
     }
 
+    @Override
+    public void makeMove(int gameID, String game) throws DataAccessException {
+        try(Connection conn = DatabaseManager.getConnection()){
+            var statement = "UPDATE gameData SET game = ? WHERE gameID = ?";
+            try(var ps = conn.prepareStatement(statement)){
+                ps.setString(1,game);
+                ps.setInt(2,gameID);
+                ps.executeUpdate();
+            }
+        } catch (SQLException ex){
+            throw new DataAccessException("Couldn't access the database from addWhitePlayer");
+        }
+    }
+
     private int generateGameID(){
         return gameIDGenerator.getAndIncrement();
     }
