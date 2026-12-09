@@ -55,7 +55,7 @@ public class WebSocketService {
             GameData gameData = getGame(gameID);
             ChessGame game = gameData.game();
 
-            if(game.isInCheckmate(game.getTeamTurn())){
+            if(game.isInCheckmate(game.getTeamTurn()) || game.getGameCheckMate()){
                 throw new CheckmateMoveException("You are in checkmate");
             }
 
@@ -91,6 +91,24 @@ public class WebSocketService {
             return String.format("%s has left the '%s' game",username,gameData.gameName());
         } catch (DataAccessException ex){
             throw new DataAccessException("Bad Inputs");
+        }
+    }
+
+    public String resign(int gameID, String authToken) throws DataAccessException, InvalidMoveException {
+        try {
+            String username = getUsername(authToken);
+            GameData gameData = getGame(gameID);
+            if(getColor(username,gameData)!=null){
+                gameDAO.getGame(gameID).game().setGameCheckMate(true);
+            } else {
+                throw new InvalidMoveException("Observers cannot resign");
+            }
+
+            return String.format("%s has resigned from the '%s' game",username,gameData.gameName());
+        } catch (DataAccessException ex){
+            throw new DataAccessException("Bad Inputs");
+        } catch (InvalidMoveException ex) {
+            throw new InvalidMoveException(ex.getMessage());
         }
     }
 

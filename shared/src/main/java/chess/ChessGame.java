@@ -14,13 +14,14 @@ public class ChessGame {
 
     private final ChessBoard playingBoard = new ChessBoard();
     private TeamColor currentTeam;
-
+    private boolean gameCheckMate;
     private ChessMove lastMove;
 
     public ChessGame() {
         playingBoard.resetBoard();
         currentTeam = TeamColor.WHITE;
         lastMove = null;
+        gameCheckMate = false;
     }
 
     /**
@@ -37,6 +38,10 @@ public class ChessGame {
      */
     public void setTeamTurn(TeamColor team) {
         currentTeam = team;
+    }
+
+    public boolean getGameCheckMate(){
+        return gameCheckMate;
     }
 
     /**
@@ -148,7 +153,9 @@ public class ChessGame {
      * @throws InvalidMoveException if move is invalid
      */
     public void makeMove(ChessMove move) throws InvalidMoveException {
-        if(validMoves(move.getStartPosition()).contains(move) && currentTeam.equals(playingBoard.getPiece(move.getStartPosition()).getTeamColor())) {
+        if(validMoves(move.getStartPosition()).contains(move) &&
+                currentTeam.equals(playingBoard.getPiece(move.getStartPosition()).getTeamColor()) &&
+                !gameCheckMate) {
             if(moveIsEnPassant(move)){
                 ChessPiece piece = playingBoard.getPiece(move.getStartPosition());
                 playingBoard.addPiece(lastMove.getEndPosition(),null);
@@ -171,10 +178,16 @@ public class ChessGame {
             } else {
                 currentTeam = TeamColor.BLACK;
             }
-
+            if(isInCheckmate(TeamColor.WHITE) || isInCheckmate(TeamColor.BLACK)){
+                gameCheckMate = true;
+            }
         } else {
             throw new InvalidMoveException("Move is not valid");
         }
+    }
+
+    public void setGameCheckMate(boolean resignation){
+        this.gameCheckMate = resignation;
     }
 
     private boolean moveIsEnPassant(ChessMove move){

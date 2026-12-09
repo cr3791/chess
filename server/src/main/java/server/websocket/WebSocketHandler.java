@@ -107,10 +107,23 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void resign(int gameID, String authToken, Session session)throws IOException {
-        connections.remove(gameID, session);
-        var notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
-
-        connections.broadcast(gameID, session, notification);
+        try {
+            String message = wsService.resign(gameID, authToken);
+            var notification = new NotificationServerMessage(message);
+            String gsonNoti = new Gson().toJson(notification);
+            session.getRemote().sendString(gsonNoti);
+            connections.broadcast(gameID, session, notification);
+            connections.remove(gameID, session);
+        } catch (DataAccessException ex){
+            String gson = new Gson().toJson(new ErrorServerMessage("\nPlease input correct information\n\n"));
+            session.getRemote().sendString(gson);
+        } catch (IOException ex){
+            String gson = new Gson().toJson(new ErrorServerMessage("\nThere was a problem with the Session. Please try again.\n\n"));
+            session.getRemote().sendString(gson);
+        } catch (InvalidMoveException e) {
+            String gson = new Gson().toJson(new ErrorServerMessage("\nObservers cannot resign.\n\n"));
+            session.getRemote().sendString(gson);
+        }
     }
 
     private void makeMove(int gameID, String authToken, Session session, ChessMove move) throws IOException {
