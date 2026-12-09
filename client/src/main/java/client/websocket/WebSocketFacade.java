@@ -19,7 +19,7 @@ public class WebSocketFacade extends Endpoint{
 
     public WebSocketFacade(String url) throws Exception {
         try{
-            url = url.replace("https","ws");
+            url = url.replace("http","ws");
             URI socketURI = new URI(url+"/ws");
 
             WebSocketContainer container = ContainerProvider.getWebSocketContainer();

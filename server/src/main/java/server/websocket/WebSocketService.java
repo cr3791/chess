@@ -60,7 +60,7 @@ public class WebSocketService {
             }
 
             ChessPiece checkPiece = game.getBoard().getPiece(move.getStartPosition());
-            if(checkPiece!=null && checkPiece.getTeamColor()!=game.getTeamTurn()){
+            if(checkPiece!=null && getColor(username,gameData)!=checkPiece.getTeamColor()){
                 throw new InvalidMoveException("This move is illegal");
             }
 
@@ -82,6 +82,11 @@ public class WebSocketService {
         try {
             String username = getUsername(authToken);
             GameData gameData = getGame(gameID);
+            if(gameData.whiteUsername()!= null && gameData.whiteUsername().equals(username)){
+                gameDAO.addWhitePlayer(null,gameID);
+            } else if (gameData.whiteUsername()!= null && gameData.blackUsername().equals(username)){
+                gameDAO.addBlackPlayer(null,gameID);
+            }
 
             return String.format("%s has left the '%s' game",username,gameData.gameName());
         } catch (DataAccessException ex){
@@ -125,6 +130,15 @@ public class WebSocketService {
             throw new DataAccessException("Use proper inputs");
         }
         return game;
+    }
+
+    private ChessGame.TeamColor getColor(String username, GameData game){
+        if(game.whiteUsername()!= null && game.whiteUsername().equals(username)){
+            return ChessGame.TeamColor.WHITE;
+        } else if (game.blackUsername()!= null && game.blackUsername().equals(username)){
+            return ChessGame.TeamColor.BLACK;
+        }
+        return null;
     }
 
     private String convertPosition(ChessPosition position){

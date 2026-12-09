@@ -19,9 +19,8 @@ public class CentralUI {
     private State state;
 
     public CentralUI() {
-        facade = new ServerFacade(8080);
-
         try {
+            facade = new ServerFacade(8080);
             ws = new WebSocketFacade("https://localhost:8080");
         } catch (Exception ex){
             throw new RuntimeException(ex.getMessage());
