@@ -43,4 +43,7 @@ public class WebSocketService {
         }
         return "";
     }
+    public GameData loadGame(int gameID) throws Exception{
+        return gameDAO.getGame(gameID);
+    }
 }

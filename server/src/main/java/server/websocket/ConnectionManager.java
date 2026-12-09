@@ -1,5 +1,6 @@
 package server.websocket;
 
+import com.google.gson.Gson;
 import org.eclipse.jetty.websocket.api.Session;
 import websocket.messages.ServerMessage;
 
@@ -24,7 +25,7 @@ public class ConnectionManager {
     }
 
     public void broadcast(int gameID, Session excludeSession, ServerMessage serverMessage) throws IOException {
-        String message = serverMessage.toString();
+        String message = new Gson().toJson(serverMessage);
         for(Session sesh : connections.get(gameID)){
             if(sesh.isOpen()){
                 if(!sesh.equals(excludeSession)){
