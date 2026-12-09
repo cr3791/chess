@@ -19,6 +19,7 @@ public class Server {
     private final ChessService service;
     private final Javalin javalin;
     private final WebSocketHandler wsHandler;
+    private Gson g = new Gson();
 
     public Server() {
         try {
@@ -58,47 +59,47 @@ public class Server {
             service.clearData();
         } catch (DataAccessException ex){
             ctx.status(500);
-            String error = new Gson().toJson(Map.of("message", "Error: fail to connect to server"));
+            String error = g.toJson(Map.of("message", "Error: fail to connect to server"));
             ctx.result(error);
         }
     }
 
     private void registerUser(Context ctx){
         try {
-            UserData userData = new Gson().fromJson(ctx.body(), UserData.class);
+            UserData userData = g.fromJson(ctx.body(), UserData.class);
             AuthData authData = service.registerUser(userData);
-            ctx.result(new Gson().toJson(authData));
+            ctx.result(g.toJson(authData));
         } catch (AlreadyTakenException ex){
             ctx.status(403);
-            String error = new Gson().toJson(Map.of("message", "Error: already taken"));
+            String error = g.toJson(Map.of("message", "Error: already taken"));
             ctx.result(error);
         } catch (BadRequestException ex){
             ctx.status(400);
-            String error = new Gson().toJson(Map.of("message", "Error: bad request"));
+            String error = g.toJson(Map.of("message", "Error: bad request"));
             ctx.result(error);
         }  catch (DataAccessException ex){
             ctx.status(500);
-            String error = new Gson().toJson(Map.of("message", "Error: fail to connect to server"));
+            String error = g.toJson(Map.of("message", "Error: fail to connect to server"));
             ctx.result(error);
         }
     }
 
     private void logIn(Context ctx){
         try {
-            UserData userData = new Gson().fromJson(ctx.body(), UserData.class);
+            UserData userData = g.fromJson(ctx.body(), UserData.class);
             AuthData authData = service.logIn(userData);
-            ctx.result(new Gson().toJson(authData));
+            ctx.result(g.toJson(authData));
         } catch (BadRequestException ex){
             ctx.status(400);
-            String error = new Gson().toJson(Map.of("message", "Error: bad request"));
+            String error = g.toJson(Map.of("message", "Error: bad request"));
             ctx.result(error);
         } catch (UnauthorizedUserException ex){
             ctx.status(401);
-            String error = new Gson().toJson(Map.of("message", "Error: unauthorized"));
+            String error = g.toJson(Map.of("message", "Error: unauthorized"));
             ctx.result(error);
         }  catch (DataAccessException ex){
             ctx.status(500);
-            String error = new Gson().toJson(Map.of("message", "Error: fail to connect to server"));
+            String error = g.toJson(Map.of("message", "Error: fail to connect to server"));
             ctx.result(error);
         }
     }
@@ -109,11 +110,11 @@ public class Server {
             service.logOut(authToken);
         } catch (UnauthorizedUserException ex){
             ctx.status(401);
-            String error = new Gson().toJson(Map.of("message", "Error: unauthorized"));
+            String error = g.toJson(Map.of("message", "Error: unauthorized"));
             ctx.result(error);
         }  catch (DataAccessException ex){
             ctx.status(500);
-            String error = new Gson().toJson(Map.of("message", "Error: fail to connect to server"));
+            String error = g.toJson(Map.of("message", "Error: fail to connect to server"));
             ctx.result(error);
         }
     }
@@ -122,14 +123,14 @@ public class Server {
         try {
             String authToken = ctx.header("authorization");
             ArrayList<GameData> games = service.listGames(authToken);
-            ctx.result(new Gson().toJson(Map.of("games", games)));
+            ctx.result(g.toJson(Map.of("games", games)));
         } catch (UnauthorizedUserException ex){
             ctx.status(401);
-            String error = new Gson().toJson(Map.of("message", "Error: unauthorized"));
+            String error = g.toJson(Map.of("message", "Error: unauthorized"));
             ctx.result(error);
         }  catch (DataAccessException ex){
             ctx.status(500);
-            String error = new Gson().toJson(Map.of("message", "Error: fail to connect to server"));
+            String error = g.toJson(Map.of("message", "Error: fail to connect to server"));
             ctx.result(error);
         }
     }
@@ -137,25 +138,25 @@ public class Server {
     private void createGame(Context ctx){
         try{
             String authToken = ctx.header("authorization");
-            GameData gameData = new Gson().fromJson(ctx.body(), GameData.class);
+            GameData gameData = g.fromJson(ctx.body(), GameData.class);
             int gameID = service.createGame(authToken,gameData.gameName());
-            ctx.result(new Gson().toJson(Map.of("gameID", gameID)));
+            ctx.result(g.toJson(Map.of("gameID", gameID)));
 
         } catch (BadRequestException ex){
             ctx.status(400);
-            String error = new Gson().toJson(Map.of("message", "Error: bad request"));
+            String error = g.toJson(Map.of("message", "Error: bad request"));
             ctx.result(error);
         } catch (UnauthorizedUserException ex){
             ctx.status(401);
-            String error = new Gson().toJson(Map.of("message", "Error: unauthorized"));
+            String error = g.toJson(Map.of("message", "Error: unauthorized"));
             ctx.result(error);
         }  catch (DataAccessException ex){
             ctx.status(500);
-            String error = new Gson().toJson(Map.of("message", "Error: fail to connect to server"));
+            String error = g.toJson(Map.of("message", "Error: fail to connect to server"));
             ctx.result(error);
         } catch (AlreadyTakenException ex){
             ctx.status(403);
-            String error = new Gson().toJson(Map.of("message", "Error: already taken"));
+            String error = g.toJson(Map.of("message", "Error: already taken"));
             ctx.result(error);
         }
     }
@@ -163,25 +164,25 @@ public class Server {
     private void joinGame(Context ctx){
         try{
             String authToken = ctx.header("authorization");
-            GameData gameData = new Gson().fromJson(ctx.body(), GameData.class);
-            JoinGameRequest joinGame = new Gson().fromJson(ctx.body(), JoinGameRequest.class);
+            GameData gameData = g.fromJson(ctx.body(), GameData.class);
+            JoinGameRequest joinGame = g.fromJson(ctx.body(), JoinGameRequest.class);
             service.joinGame(authToken, gameData, joinGame.playerColor());
 
         } catch (BadRequestException ex){
             ctx.status(400);
-            String error = new Gson().toJson(Map.of("message", "Error: bad request"));
+            String error = g.toJson(Map.of("message", "Error: bad request"));
             ctx.result(error);
         } catch (UnauthorizedUserException ex){
             ctx.status(401);
-            String error = new Gson().toJson(Map.of("message", "Error: unauthorized"));
+            String error = g.toJson(Map.of("message", "Error: unauthorized"));
             ctx.result(error);
         } catch (AlreadyTakenException ex){
             ctx.status(403);
-            String error = new Gson().toJson(Map.of("message", "Error: already taken"));
+            String error = g.toJson(Map.of("message", "Error: already taken"));
             ctx.result(error);
         } catch (DataAccessException ex){
             ctx.status(500);
-            String error = new Gson().toJson(Map.of("message", "Error: fail to connect to server"));
+            String error = g.toJson(Map.of("message", "Error: fail to connect to server"));
             ctx.result(error);
         }
     }

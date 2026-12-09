@@ -1,6 +1,7 @@
 package ui;
 
 import chess.ChessBoard;
+import chess.ChessGame;
 import chess.ChessPiece;
 import chess.ChessPosition;
 import model.GameData;
@@ -39,6 +40,10 @@ public class State {
         username = null;
         state = "Logged Out";
         currentGame = null;
+    }
+
+    public void updateGame(GameData game){
+        currentGame = game;
     }
 
     public void setGamePlay(){

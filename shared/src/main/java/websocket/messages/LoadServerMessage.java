@@ -10,4 +10,7 @@ public class LoadServerMessage extends ServerMessage{
         this.game = game;
     }
 
+    public GameData getGame() {
+        return game;
+    }
 }

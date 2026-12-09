@@ -6,7 +6,11 @@ import chess.ChessPiece;
 import chess.ChessPosition;
 import client.websocket.NotificationHandler;
 import client.websocket.WebSocketFacade;
+import com.google.gson.Gson;
 import model.GameData;
+import websocket.messages.ErrorServerMessage;
+import websocket.messages.LoadServerMessage;
+import websocket.messages.NotificationServerMessage;
 import websocket.messages.ServerMessage;
 
 import java.util.*;
@@ -15,6 +19,7 @@ public class GamePlayUI implements NotificationHandler {
     private final ServerFacade facade;
     private final WebSocketFacade ws;
     private State state;
+    private Gson g = new Gson();
     public GamePlayUI(ServerFacade facade, WebSocketFacade ws) {
         this.facade = facade;
         state = new State();
@@ -50,8 +55,23 @@ public class GamePlayUI implements NotificationHandler {
         return state;
     }
 
-    public void notify(ServerMessage serverMessage){
-
+    public void notify(String gsonInformation){
+        ServerMessage serverMessage = g.fromJson(gsonInformation,ServerMessage.class);
+        switch(serverMessage.getServerMessageType()){
+            case NOTIFICATION:
+                NotificationServerMessage notiServerMessage = g.fromJson(gsonInformation,NotificationServerMessage.class);
+                System.out.println(notiServerMessage.getMessage());
+                break;
+            case LOAD_GAME:
+                LoadServerMessage loadServerMessage = g.fromJson(gsonInformation, LoadServerMessage.class);
+                GameData game = loadServerMessage.getGame();
+                state.updateGame(game);
+                break;
+            case ERROR:
+                ErrorServerMessage errorServerMessage = g.fromJson(gsonInformation, ErrorServerMessage.class);
+                System.out.println(errorServerMessage.getErrorMessage());
+                break;
+        }
     }
 
     private void leave(){

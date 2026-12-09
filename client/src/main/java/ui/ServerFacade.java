@@ -1,11 +1,6 @@
 package ui;
 
-import chess.ChessMove;
-import chess.ChessPiece;
-import chess.ChessPosition;
-import client.websocket.WebSocketFacade;
 import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
 import model.*;
 
 import java.io.IOException;
@@ -21,6 +16,7 @@ public class ServerFacade {
     private final HttpClient client = HttpClient.newHttpClient();
     private final String serverURL;
     private String authToken;
+    private static final Gson g = new Gson();
 
     public ServerFacade(int port) throws Exception{
         serverURL = "http://localhost:"+port;
@@ -31,8 +27,7 @@ public class ServerFacade {
         var request = buildRequest("POST", "/user", userData);
         var response = sendRequest(request);
         checkResponse(response);
-        Gson gson = new Gson();
-        AuthData authdata = gson.fromJson(response.body(),AuthData.class);
+        AuthData authdata = g.fromJson(response.body(),AuthData.class);
         authToken = authdata.authToken();
         return authdata.username();
     }
@@ -41,8 +36,7 @@ public class ServerFacade {
         var request = buildRequest("POST","/session",userData);
         var response = sendRequest(request);
         checkResponse(response);
-        Gson gson = new Gson();
-        AuthData authdata = gson.fromJson(response.body(),AuthData.class);
+        AuthData authdata = g.fromJson(response.body(),AuthData.class);
         authToken = authdata.authToken();
         return authdata.username();
     }
@@ -59,8 +53,7 @@ public class ServerFacade {
         var request = buildRequest("POST","/game",game);
         var response = sendRequest(request);
         checkResponse(response);
-        Gson gson = new Gson();
-        GameIdentifier gameID = gson.fromJson(response.body(),GameIdentifier.class);
+        GameIdentifier gameID = g.fromJson(response.body(),GameIdentifier.class);
         return  gameID.gameID();
     }
 
@@ -93,8 +86,7 @@ public class ServerFacade {
         var request = buildRequest("GET","/game",null);
         var response = sendRequest(request);
         checkResponse(response);
-        Gson gson = new Gson();
-        GameList games = gson.fromJson(response.body(),GameList.class);
+        GameList games = g.fromJson(response.body(),GameList.class);
         return games.games();
     }
 
@@ -127,7 +119,7 @@ public class ServerFacade {
 
     private static HttpRequest.BodyPublisher makeBody(Object body){
         if(body != null){
-            return HttpRequest.BodyPublishers.ofString(new Gson().toJson(body));
+            return HttpRequest.BodyPublishers.ofString(g.toJson(body));
         } else {
             return HttpRequest.BodyPublishers.noBody();
         }
