@@ -21,16 +21,10 @@ public class ServerFacade {
     private final HttpClient client = HttpClient.newHttpClient();
     private final String serverURL;
     private String authToken;
-    private WebSocketFacade wsFacade;
 
     public ServerFacade(int port) throws Exception{
         serverURL = "http://localhost:"+port;
         authToken = null;
-        try {
-            this.wsFacade = new WebSocketFacade(serverURL);
-        } catch (Exception ex){
-            System.out.println("WebSocketFacade failed");
-        }
     }
 
     public String register(UserData userData) throws Exception{
@@ -74,7 +68,6 @@ public class ServerFacade {
         JoinGame joinGameRequest = new JoinGame(color, gameID);
         var request = buildRequest("PUT","/game",joinGameRequest);
         var response = sendRequest(request);
-        wsFacade.connectGame(authToken,gameID);
         checkResponse(response);
 
         ArrayList<GameData> gameList = getGameList();
@@ -90,7 +83,6 @@ public class ServerFacade {
         ArrayList<GameData> gameList = getGameList();
         for (GameData game : gameList){
             if (game.gameID() == gameID){
-                wsFacade.connectGame(authToken,gameID);
                 return game;
             }
         }
@@ -118,15 +110,8 @@ public class ServerFacade {
         }
     }
 
-    public void make_move(int gameID, ChessMove move){
-
-    }
-
-    public boolean checkPromotion(ChessPosition endPosition, ChessPiece piece){
-        if(piece.getPieceType()== ChessPiece.PieceType.PAWN){
-            if()
-        }
-        return false;
+    public String getAuthToken(){
+        return authToken;
     }
 
     private HttpRequest buildRequest(String method, String path, Object body){

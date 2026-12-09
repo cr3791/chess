@@ -21,7 +21,7 @@ public class CentralUI {
     public CentralUI() {
         try {
             facade = new ServerFacade(8080);
-            ws = new WebSocketFacade("https://localhost:8080");
+            ws = new WebSocketFacade("http://localhost:8080");
         } catch (Exception ex){
             throw new RuntimeException(ex.getMessage());
         }

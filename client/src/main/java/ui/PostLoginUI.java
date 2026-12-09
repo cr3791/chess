@@ -134,6 +134,7 @@ public class PostLoginUI {
             state.setGamePlay();
             state.setGame(game);
             state.makeBoard();
+            ws.connectGame(facade.getAuthToken(),game.gameID());
             String message = "\nYou have successfully joined the game!\n\n";
             state.setMessage(message);
         } catch (NumberFormatException ex){
@@ -163,6 +164,7 @@ public class PostLoginUI {
             GameData getGame = games.get(gameIndex-1);
             state.setGame(facade.observeGame(getGame.gameID()));
             state.setGamePlay();
+            ws.connectGame(facade.getAuthToken(),getGame.gameID());
             String message = "\nYou are now observing the game!\n\n";
             state.setMessage(message);
         } catch (NumberFormatException ex){

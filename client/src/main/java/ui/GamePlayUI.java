@@ -9,9 +9,7 @@ import client.websocket.WebSocketFacade;
 import model.GameData;
 import websocket.messages.ServerMessage;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 public class GamePlayUI implements NotificationHandler {
     private final ServerFacade facade;
@@ -38,10 +36,10 @@ public class GamePlayUI implements NotificationHandler {
                 state.setMessage("\nYou have successfully left the game\n\n");
                 break;
             case "move":
-                state.setMessage("move");
+                move(inputs);
                 break;
             case "resign":
-                state.setMessage("resign");
+                resign();
                 break;
             case "highlight":
                 highlight(inputs.get(1));
@@ -57,32 +55,93 @@ public class GamePlayUI implements NotificationHandler {
     }
 
     private void leave(){
-
+        try{
+            GameData game = state.getGameData();
+            ws.connectGame(facade.getAuthToken(),game.gameID());
+            state.setMessage("");
+        } catch (Exception e){
+            state.setMessage(e.getMessage());
+        }
     }
 
-    private void move(String[] inputs){
+    private void move(List<String> inputs){
         try{
-            ChessGame game = state.getGameData().game();
-            validateInputs(4,inputs[1]);
-            String[] positions = inputs[1].split("(?<=\\G.{2})");
+            GameData gameData = state.getGameData();
+            ChessGame game = gameData.game();
+            validateInputs(4,inputs.get(1));
+            String[] positions = inputs.get(1).split("(?<=\\G.{2})");
 
             ChessPosition startPosition = getPosition(positions[0]);
             ChessPosition endPosition = getPosition(positions[1]);
 
             ChessPiece piece = game.getBoard().getPiece(startPosition);
 
-            if(piece!=null && facade.checkPromotion(endPosition,piece)){
+            ChessPiece.PieceType promotion = null;
+            if(piece!=null && checkPromotion(endPosition,piece)){
+                Scanner scanner = new Scanner(System.in);
+                System.out.println("\n\nIt seems like the piece you are moving is a pawn to a promotion square.\nPlease select a promotion type:  ");
+                while(promotion==null) {
+                    String line = scanner.nextLine();
+                    promotion = promote(line);
 
+                    if (promotion == null) {
+                        System.out.println("\n\nPlease enter the promotion type again (Queen, Bishop, Knight Rook).\n\tEnter type here:  ");
+                    }
+                }
             }
 
-            ChessMove move = new ChessMove(startPosition, endPosition, null);
-
+            ChessMove move = new ChessMove(startPosition, endPosition, promotion);
+            String authToken = facade.getAuthToken();
+            ws.makeMove(authToken,gameData.gameID(),move);
+            state.setMessage("");
         } catch (Exception ex){
             state.setMessage(ex.getMessage());
         }
     }
 
-    private void resign(){}
+    private ChessPiece.PieceType promote(String input){
+        List<String> list = new ArrayList<>();
+        list.addAll(Arrays.asList(input.toLowerCase().split(" ")));
+
+        if(list.size()==1){
+            list.get(0).toLowerCase();
+            switch(list.get(0)){
+                case ("queen"):
+                    return ChessPiece.PieceType.QUEEN;
+                case ("bishop"):
+                    return ChessPiece.PieceType.BISHOP;
+                case ("knight"):
+                    return ChessPiece.PieceType.KNIGHT;
+                case ("rook"):
+                    return ChessPiece.PieceType.ROOK;
+            }
+        }
+
+        return null;
+    }
+
+    private boolean checkPromotion(ChessPosition position, ChessPiece piece){
+        if(piece.getPieceType()== ChessPiece.PieceType.PAWN){
+            ChessGame.TeamColor color = piece.getTeamColor();
+
+            if(color==ChessGame.TeamColor.WHITE && position.getRow()==1){
+                return true;
+            } else if (position.getRow()==8){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void resign(){
+        try{
+            GameData game = state.getGameData();
+            ws.connectGame(facade.getAuthToken(),game.gameID());
+            state.setMessage("");
+        } catch (Exception e){
+            state.setMessage(e.getMessage());
+        }
+    }
 
     private void highlight(String positions){
         try{
