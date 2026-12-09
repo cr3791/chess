@@ -1,5 +1,8 @@
 package ui;
 
+import chess.ChessMove;
+import chess.ChessPiece;
+import chess.ChessPosition;
 import client.websocket.WebSocketFacade;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -71,7 +74,7 @@ public class ServerFacade {
         JoinGame joinGameRequest = new JoinGame(color, gameID);
         var request = buildRequest("PUT","/game",joinGameRequest);
         var response = sendRequest(request);
-        wsFacade.connectGame("asdfasdf", gameID);
+        wsFacade.connectGame(authToken,gameID);
         checkResponse(response);
 
         ArrayList<GameData> gameList = getGameList();
@@ -87,6 +90,7 @@ public class ServerFacade {
         ArrayList<GameData> gameList = getGameList();
         for (GameData game : gameList){
             if (game.gameID() == gameID){
+                wsFacade.connectGame(authToken,gameID);
                 return game;
             }
         }
@@ -112,6 +116,17 @@ public class ServerFacade {
         } catch (Exception ex) {
             System.out.println("Something terrible has happened");
         }
+    }
+
+    public void make_move(int gameID, ChessMove move){
+
+    }
+
+    public boolean checkPromotion(ChessPosition endPosition, ChessPiece piece){
+        if(piece.getPieceType()== ChessPiece.PieceType.PAWN){
+            if()
+        }
+        return false;
     }
 
     private HttpRequest buildRequest(String method, String path, Object body){

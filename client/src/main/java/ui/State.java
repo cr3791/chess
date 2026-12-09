@@ -7,20 +7,20 @@ import model.GameData;
 
 public class State {
     private String state;
-    private boolean loggedIn;
     private boolean quit;
     private String username;
     private String message;
     private GameData currentGame;
+    private boolean loggedIn;
     private String[][] displayGame = new String[10][10];
 
     public State(){
         state = "Logged Out";
-        loggedIn = false;
         quit = false;
         message = "";
         username = null;
         currentGame = null;
+        loggedIn = false;
     }
 
     public String getState(){

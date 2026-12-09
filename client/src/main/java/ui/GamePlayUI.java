@@ -2,9 +2,11 @@ package ui;
 
 import chess.ChessGame;
 import chess.ChessMove;
+import chess.ChessPiece;
 import chess.ChessPosition;
 import client.websocket.NotificationHandler;
 import client.websocket.WebSocketFacade;
+import model.GameData;
 import websocket.messages.ServerMessage;
 
 import java.util.ArrayList;
@@ -31,6 +33,7 @@ public class GamePlayUI implements NotificationHandler {
                 state.setMessage("\nHere is the board!\n\n");
                 break;
             case "leave":
+                leave();
                 state.setLogIn(state.getUsername());
                 state.setMessage("\nYou have successfully left the game\n\n");
                 break;
@@ -53,7 +56,31 @@ public class GamePlayUI implements NotificationHandler {
 
     }
 
-    private void move(){}
+    private void leave(){
+
+    }
+
+    private void move(String[] inputs){
+        try{
+            ChessGame game = state.getGameData().game();
+            validateInputs(4,inputs[1]);
+            String[] positions = inputs[1].split("(?<=\\G.{2})");
+
+            ChessPosition startPosition = getPosition(positions[0]);
+            ChessPosition endPosition = getPosition(positions[1]);
+
+            ChessPiece piece = game.getBoard().getPiece(startPosition);
+
+            if(piece!=null && facade.checkPromotion(endPosition,piece)){
+
+            }
+
+            ChessMove move = new ChessMove(startPosition, endPosition, null);
+
+        } catch (Exception ex){
+            state.setMessage(ex.getMessage());
+        }
+    }
 
     private void resign(){}
 
