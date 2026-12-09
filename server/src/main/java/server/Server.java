@@ -23,11 +23,10 @@ public class Server {
     public Server() {
         try {
             service = new ChessService(new MySQLUserDataAccess(), new MySQLGameDataAccess(), new MySQLAuthDataAccess());
+            wsHandler = new WebSocketHandler(new MySQLUserDataAccess(), new MySQLGameDataAccess(), new MySQLAuthDataAccess());
         } catch (DataAccessException ex){
-            throw new RuntimeException("Couldn't make Service");
+            throw new RuntimeException("Couldn't make Service or wsHandler");
         }
-
-        wsHandler = new WebSocketHandler();
 
         // Register your endpoints and exception handlers here.
         javalin = Javalin.create(config -> config.staticFiles.add("web"))

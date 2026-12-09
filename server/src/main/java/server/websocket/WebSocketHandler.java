@@ -1,15 +1,32 @@
 package server.websocket;
 
 import com.google.gson.Gson;
+import dataaccess.sql.MySQLAuthDataAccess;
+import dataaccess.sql.MySQLGameDataAccess;
+import dataaccess.sql.MySQLUserDataAccess;
 import io.javalin.websocket.*;
+import model.GameData;
+import model.UserData;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.UserGameCommand;
 import org.eclipse.jetty.websocket.api.Session;
+import websocket.messages.NotificationServerMessage;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
+    MySQLUserDataAccess userDAO;
+    MySQLGameDataAccess gameDAO;
+    MySQLAuthDataAccess authDAO;
+    WebSocketService wsService;
+
+    public WebSocketHandler(MySQLUserDataAccess userDAO, MySQLGameDataAccess gameDAO, MySQLAuthDataAccess authDAO){
+        this.userDAO = userDAO;
+        this.gameDAO = gameDAO;
+        this.authDAO = authDAO;
+        wsService = new WebSocketService(userDAO,gameDAO,authDAO);
+    }
 
     private final ConnectionManager connections = new ConnectionManager();
     @Override
@@ -40,8 +57,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private void connect(int gameID, String authToken, Session session) throws IOException {
         connections.add(gameID, session);
-        var notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
-
+        String message = wsService.connect(gameID, authToken);
+        var notification = new NotificationServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, message);
         connections.broadcast(gameID, session, notification);
     }
 
