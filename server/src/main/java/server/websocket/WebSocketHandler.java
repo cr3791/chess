@@ -1,6 +1,7 @@
 package server.websocket;
 
 import com.google.gson.Gson;
+import dataaccess.DataAccessException;
 import dataaccess.sql.MySQLAuthDataAccess;
 import dataaccess.sql.MySQLGameDataAccess;
 import dataaccess.sql.MySQLUserDataAccess;
@@ -10,6 +11,7 @@ import model.UserData;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.UserGameCommand;
 import org.eclipse.jetty.websocket.api.Session;
+import websocket.messages.ErrorServerMessage;
 import websocket.messages.LoadServerMessage;
 import websocket.messages.NotificationServerMessage;
 import websocket.messages.ServerMessage;
@@ -57,17 +59,23 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void connect(int gameID, String authToken, Session session) throws IOException {
-        connections.add(gameID, session);
-        String message = wsService.connect(gameID, authToken);
-        var notification = new NotificationServerMessage(message);
-
-        connections.broadcast(gameID, session, notification);
         try {
-            GameData game = wsService.loadGame(gameID);
-            String gson = new Gson().toJson(new LoadServerMessage(game));
+            connections.add(gameID, session);
+            String message = wsService.connect(gameID, authToken);
+            var notification = new NotificationServerMessage(message);
+
+            connections.broadcast(gameID, session, notification);
+            try {
+                GameData game = wsService.loadGame(gameID);
+                String gson = new Gson().toJson(new LoadServerMessage(game));
+                session.getRemote().sendString(gson);
+            } catch (DataAccessException ex) {
+                String gson = new Gson().toJson(new ErrorServerMessage("\nPlease input correct information\n\n"));
+                session.getRemote().sendString(gson);
+            }
+        } catch (DataAccessException ex){
+            String gson = new Gson().toJson(new ErrorServerMessage("\nPlease input correct information\n\n"));
             session.getRemote().sendString(gson);
-        } catch (Exception ex){
-            System.out.println("wsService didn't really work my dude");
         }
     }
 

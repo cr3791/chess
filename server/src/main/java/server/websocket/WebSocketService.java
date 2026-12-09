@@ -1,6 +1,7 @@
 package server.websocket;
 
 import dataaccess.AuthDataAccess;
+import dataaccess.DataAccessException;
 import dataaccess.GameDataAccess;
 import dataaccess.UserDataAccess;
 
@@ -18,7 +19,7 @@ public class WebSocketService {
         this.gameDAO = gameDAO;
         this.authDAO = authDAO;
     }
-    public String connect(int gameID, String authToken){
+    public String connect(int gameID, String authToken) throws DataAccessException {
         try {
             ArrayList<AuthData> authList = authDAO.getAuthDataList();
             String username = "";
@@ -27,9 +28,15 @@ public class WebSocketService {
                     username = auth.username();
                 }
             }
+            if(username.equals("")){
+                throw new DataAccessException("wrong auth token");
+            }
 
             String color = "";
             GameData game = gameDAO.getGame(gameID);
+            if (game==null){
+                throw new DataAccessException("Use proper inputs");
+            }
             if(username.equals(game.whiteUsername())){
                 color = "white";
             } else if (username.equals(game.blackUsername())){
@@ -38,12 +45,15 @@ public class WebSocketService {
 
             return String.format("%s has joined as %s", username, color);
 
-        } catch (Exception ex){
-            System.out.println("Something terrible happened when connecting");
+        } catch (DataAccessException ex){
+            throw new DataAccessException("Please input the proper information");
         }
-        return "";
     }
-    public GameData loadGame(int gameID) throws Exception{
-        return gameDAO.getGame(gameID);
+    public GameData loadGame(int gameID) throws DataAccessException{
+        GameData game = gameDAO.getGame(gameID);
+        if (game!=null){
+            return game;
+        }
+        throw new DataAccessException("No game exists");
     }
 }
