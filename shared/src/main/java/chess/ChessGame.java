@@ -14,14 +14,14 @@ public class ChessGame {
 
     private final ChessBoard playingBoard = new ChessBoard();
     private TeamColor currentTeam;
-    private boolean gameCheckMate;
+    private boolean gameEnd;
     private ChessMove lastMove;
 
     public ChessGame() {
         playingBoard.resetBoard();
         currentTeam = TeamColor.WHITE;
         lastMove = null;
-        gameCheckMate = false;
+        gameEnd = false;
     }
 
     /**
@@ -40,8 +40,8 @@ public class ChessGame {
         currentTeam = team;
     }
 
-    public boolean getGameCheckMate(){
-        return gameCheckMate;
+    public boolean getGameEnd(){
+        return gameEnd;
     }
 
     /**
@@ -155,7 +155,7 @@ public class ChessGame {
     public void makeMove(ChessMove move) throws InvalidMoveException {
         if(validMoves(move.getStartPosition()).contains(move) &&
                 currentTeam.equals(playingBoard.getPiece(move.getStartPosition()).getTeamColor()) &&
-                !gameCheckMate) {
+                !gameEnd) {
             if(moveIsEnPassant(move)){
                 ChessPiece piece = playingBoard.getPiece(move.getStartPosition());
                 playingBoard.addPiece(lastMove.getEndPosition(),null);
@@ -179,15 +179,15 @@ public class ChessGame {
                 currentTeam = TeamColor.BLACK;
             }
             if(isInCheckmate(TeamColor.WHITE) || isInCheckmate(TeamColor.BLACK)){
-                gameCheckMate = true;
+                gameEnd = true;
             }
         } else {
             throw new InvalidMoveException("Move is not valid");
         }
     }
 
-    public void setGameCheckMate(boolean resignation){
-        this.gameCheckMate = resignation;
+    public void setGameEnd(boolean gameEnd){
+        this.gameEnd = gameEnd;
     }
 
     private boolean moveIsEnPassant(ChessMove move){

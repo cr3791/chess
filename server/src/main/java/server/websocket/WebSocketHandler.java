@@ -9,7 +9,6 @@ import dataaccess.sql.MySQLGameDataAccess;
 import dataaccess.sql.MySQLUserDataAccess;
 import io.javalin.websocket.*;
 import model.GameData;
-import model.UserData;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.MoveUserGameCommand;
 import websocket.commands.UserGameCommand;
@@ -17,7 +16,6 @@ import org.eclipse.jetty.websocket.api.Session;
 import websocket.messages.ErrorServerMessage;
 import websocket.messages.LoadServerMessage;
 import websocket.messages.NotificationServerMessage;
-import websocket.messages.ServerMessage;
 
 import java.io.IOException;
 
@@ -121,8 +119,13 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             String gson = new Gson().toJson(new ErrorServerMessage("\nThere was a problem with the Session. Please try again.\n\n"));
             session.getRemote().sendString(gson);
         } catch (InvalidMoveException e) {
-            String gson = new Gson().toJson(new ErrorServerMessage("\nObservers cannot resign.\n\n"));
-            session.getRemote().sendString(gson);
+            String message = "";
+            if(e.getMessage().contains("resign")) {
+                message = new Gson().toJson(new ErrorServerMessage("\nObservers cannot resign.\n\n"));
+            } else {
+                message = new Gson().toJson(new ErrorServerMessage("\nThe game is already over.\n\n"));
+            }
+            session.getRemote().sendString(message);
         }
     }
 

@@ -16,6 +16,7 @@ public class WebSocketService {
     UserDataAccess userDAO;
     GameDataAccess gameDAO;
     AuthDataAccess authDAO;
+    private Gson g = new Gson();
     public WebSocketService(UserDataAccess userDAO, GameDataAccess gameDAO, AuthDataAccess authDAO){
         this.userDAO = userDAO;
         this.gameDAO = gameDAO;
@@ -55,7 +56,7 @@ public class WebSocketService {
             GameData gameData = getGame(gameID);
             ChessGame game = gameData.game();
 
-            if(game.isInCheckmate(game.getTeamTurn()) || game.getGameCheckMate()){
+            if(game.isInCheckmate(game.getTeamTurn()) || game.getGameEnd()){
                 throw new CheckmateMoveException("You are in checkmate");
             }
 
@@ -68,7 +69,7 @@ public class WebSocketService {
             ChessPiece piece = game.getBoard().getPiece(move.getEndPosition());
             String startPosition = convertPosition(move.getStartPosition());
             String endPosition = convertPosition(move.getEndPosition());
-            gameDAO.makeMove(gameID, new Gson().toJson(game));
+            gameDAO.makeMove(gameID, g.toJson(game));
 
             return String.format("%s moved %s from %s to %s", username, piece.getPieceType(),startPosition,endPosition);
         } catch (DataAccessException ex){
@@ -99,7 +100,13 @@ public class WebSocketService {
             String username = getUsername(authToken);
             GameData gameData = getGame(gameID);
             if(getColor(username,gameData)!=null){
-                gameDAO.getGame(gameID).game().setGameCheckMate(true);
+                ChessGame game = gameDAO.getGame(gameID).game();
+                if(!game.getGameEnd()) {
+                    game.setGameEnd(true);
+                } else {
+                    throw new InvalidMoveException("The game is already over");
+                }
+                gameDAO.makeMove(gameID,g.toJson(game));
             } else {
                 throw new InvalidMoveException("Observers cannot resign");
             }
