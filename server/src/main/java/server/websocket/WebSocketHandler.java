@@ -112,8 +112,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             connections.broadcast(gameID, session, notification);
 
             GameData game = wsService.loadGame(gameID);
-            String gson = new Gson().toJson(new LoadServerMessage(game));
+            var loadServer = new LoadServerMessage(game);
+            String gson = new Gson().toJson(loadServer);
             session.getRemote().sendString(gson);
+            connections.broadcast(gameID,session,loadServer);
         } catch (DataAccessException ex){
             String gson = new Gson().toJson(new ErrorServerMessage("\nPlease input correct information\n\n"));
             session.getRemote().sendString(gson);
