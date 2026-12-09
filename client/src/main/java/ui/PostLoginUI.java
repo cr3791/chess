@@ -1,9 +1,7 @@
 package ui;
 
-import client.websocket.NotificationHandler;
 import client.websocket.WebSocketFacade;
 import model.GameData;
-import websocket.messages.ServerMessage;
 
 import java.util.ArrayList;
 import java.util.List;

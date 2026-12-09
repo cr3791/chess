@@ -57,7 +57,7 @@ public class GamePlayUI implements NotificationHandler {
     private void leave(){
         try{
             GameData game = state.getGameData();
-            ws.connectGame(facade.getAuthToken(),game.gameID());
+            ws.leaveGame(facade.getAuthToken(),game.gameID());
             state.setMessage("");
         } catch (Exception e){
             state.setMessage(e.getMessage());
@@ -100,12 +100,11 @@ public class GamePlayUI implements NotificationHandler {
     }
 
     private ChessPiece.PieceType promote(String input){
-        List<String> list = new ArrayList<>();
-        list.addAll(Arrays.asList(input.toLowerCase().split(" ")));
+        List<String> list = new ArrayList<>(Arrays.asList(input.toLowerCase().split(" ")));
 
         if(list.size()==1){
-            list.get(0).toLowerCase();
-            switch(list.get(0)){
+            list.getFirst().toLowerCase();
+            switch(list.getFirst()){
                 case ("queen"):
                     return ChessPiece.PieceType.QUEEN;
                 case ("bishop"):
@@ -126,9 +125,7 @@ public class GamePlayUI implements NotificationHandler {
 
             if(color==ChessGame.TeamColor.WHITE && position.getRow()==1){
                 return true;
-            } else if (position.getRow()==8){
-                return true;
-            }
+            } else return position.getRow() == 8;
         }
         return false;
     }
@@ -136,7 +133,7 @@ public class GamePlayUI implements NotificationHandler {
     private void resign(){
         try{
             GameData game = state.getGameData();
-            ws.connectGame(facade.getAuthToken(),game.gameID());
+            ws.resignGame(facade.getAuthToken(),game.gameID());
             state.setMessage("");
         } catch (Exception e){
             state.setMessage(e.getMessage());

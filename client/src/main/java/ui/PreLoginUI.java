@@ -1,6 +1,5 @@
 package ui;
 
-import model.AuthData;
 import model.UserData;
 
 import java.io.IOException;
