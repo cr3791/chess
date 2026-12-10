@@ -11,9 +11,9 @@ public class PostLoginUI {
     private State state;
     private final WebSocketFacade ws;
 
-    public PostLoginUI(ServerFacade facade, WebSocketFacade ws){
+    public PostLoginUI(ServerFacade facade, WebSocketFacade ws, State state){
         this.facade = facade;
-        this.state = new State();
+        this.state = state;
         this.ws = ws;
     }
 
@@ -130,7 +130,7 @@ public class PostLoginUI {
             GameData game = facade.playGame(getGame.gameID(), color);
 
             state.setGamePlay();
-            state.setGame(game);
+            state.updateGame(game);
             state.makeBoard();
             ws.connectGame(facade.getAuthToken(),game.gameID());
             String message = "\nYou have successfully joined the game!\n\n";
@@ -160,7 +160,7 @@ public class PostLoginUI {
             int gameIndex = Integer.parseInt(parameters.get(1));
             ArrayList<GameData> games = facade.getGameList();
             GameData getGame = games.get(gameIndex-1);
-            state.setGame(facade.observeGame(getGame.gameID()));
+            state.updateGame(facade.observeGame(getGame.gameID()));
             state.setGamePlay();
             ws.connectGame(facade.getAuthToken(),getGame.gameID());
             String message = "\nYou are now observing the game!\n\n";

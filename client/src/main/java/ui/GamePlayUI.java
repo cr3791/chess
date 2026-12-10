@@ -20,9 +20,9 @@ public class GamePlayUI implements NotificationHandler {
     private final WebSocketFacade ws;
     private State state;
     private Gson g = new Gson();
-    public GamePlayUI(ServerFacade facade, WebSocketFacade ws) {
+    public GamePlayUI(ServerFacade facade, WebSocketFacade ws, State state) {
         this.facade = facade;
-        state = new State();
+        this.state = state;
         this.ws = ws;
     }
 
@@ -45,6 +45,7 @@ public class GamePlayUI implements NotificationHandler {
                 break;
             case "resign":
                 resign();
+                state.setLogIn(state.getUsername());
                 break;
             case "highlight":
                 highlight(inputs.get(1));
@@ -67,6 +68,8 @@ public class GamePlayUI implements NotificationHandler {
                 LoadServerMessage loadServerMessage = g.fromJson(gsonInformation, LoadServerMessage.class);
                 GameData game = loadServerMessage.getGame();
                 state.updateGame(game);
+                System.out.printf("\n%s\n\n",state.drawGame());
+                System.out.println("{In Game} >>> ");
                 break;
             case ERROR:
                 ErrorServerMessage errorServerMessage = g.fromJson(gsonInformation, ErrorServerMessage.class);
@@ -115,7 +118,12 @@ public class GamePlayUI implements NotificationHandler {
             ChessMove move = new ChessMove(startPosition, endPosition, promotion);
             String authToken = facade.getAuthToken();
             ws.makeMove(authToken,gameData.gameID(),move);
-            state.setGame(state.getGameData());
+            ArrayList<GameData> games = facade.getGameList();
+            for(GameData updateGame : games){
+                if(updateGame.gameID()==gameData.gameID()){
+                    state.updateGame(updateGame);
+                }
+            }
             state.setMessage("");
         } catch (Exception ex){
             state.setMessage(ex.getMessage());

@@ -8,9 +8,9 @@ import java.util.List;
 public class PreLoginUI {
     private final ServerFacade facade;
     private State state;
-    public PreLoginUI(ServerFacade facade){
+    public PreLoginUI(ServerFacade facade, State state){
         this.facade = facade;
-        this.state = new State();
+        this.state = state;
     }
 
     public State eval(List<String> parameters, State currentState){

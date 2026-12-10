@@ -19,6 +19,8 @@ public class CentralUI {
     private State state;
 
     public CentralUI() {
+
+        state = new State();
         try {
             facade = new ServerFacade(8080);
             ws = new WebSocketFacade("http://localhost:8080");
@@ -26,10 +28,10 @@ public class CentralUI {
             throw new RuntimeException(ex.getMessage());
         }
 
-        postUI = new PostLoginUI(facade, ws); //add ws back
-        preUI = new PreLoginUI(facade);
-        gpUI = new GamePlayUI(facade, ws); // add ws back
-        state = new State();
+        postUI = new PostLoginUI(facade, ws, state); //add ws back
+        preUI = new PreLoginUI(facade, state);
+        gpUI = new GamePlayUI(facade, ws, state); // add ws back
+
         ws.addMessageHandler(gpUI);
     }
 
@@ -67,11 +69,11 @@ public class CentralUI {
                 break;
             case "In Game":
                 state = gpUI.eval(input, state);
+
                 break;
         }
         System.out.print(state.getMessage());
         if(state.getState().equals("In Game")){
-            System.out.print(state.drawGame());
             state.makeBoard();
         }
     }

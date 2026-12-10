@@ -44,6 +44,7 @@ public class State {
 
     public void updateGame(GameData game){
         currentGame = game;
+        makeBoard();
     }
 
     public void setGamePlay(){
@@ -68,10 +69,6 @@ public class State {
 
     public String getUsername(){
         return username;
-    }
-
-    public void setGame(GameData game){
-        this.currentGame = game;
     }
 
     public GameData getGameData(){
