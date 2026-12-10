@@ -81,11 +81,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 String gson = g.toJson(new LoadServerMessage(game));
                 session.getRemote().sendString(gson);
             } catch (DataAccessException ex) {
-                String gson = g.toJson(new ErrorServerMessage("\nPlease input correct information\n\n"));
+                String gson = g.toJson(new ErrorServerMessage("Please input correct information"));
                 session.getRemote().sendString(gson);
             }
         } catch (DataAccessException ex){
-            String gson = g.toJson(new ErrorServerMessage("\nPlease input correct information\n\n"));
+            String gson = g.toJson(new ErrorServerMessage("Please input correct information"));
             session.getRemote().sendString(gson);
         }
     }
@@ -97,10 +97,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             connections.remove(gameID, session);
             connections.broadcast(gameID, session, notification);
         } catch (DataAccessException ex){
-            String gson = g.toJson(new ErrorServerMessage("\nPlease input correct information\n\n"));
+            String gson = g.toJson(new ErrorServerMessage("Please input correct information"));
             session.getRemote().sendString(gson);
         } catch (IOException ex){
-            String gson = g.toJson(new ErrorServerMessage("\nThere was a problem with the Session. Please try again.\n\n"));
+            String gson = g.toJson(new ErrorServerMessage("There was a problem with the Session. Please try again."));
             session.getRemote().sendString(gson);
         }
     }
@@ -114,17 +114,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             connections.broadcast(gameID, session, notification);
             connections.remove(gameID, session);
         } catch (DataAccessException ex){
-            String gson = g.toJson(new ErrorServerMessage("\nPlease input correct information\n\n"));
+            String gson = g.toJson(new ErrorServerMessage("Please input correct information"));
             session.getRemote().sendString(gson);
         } catch (IOException ex){
-            String gson = g.toJson(new ErrorServerMessage("\nThere was a problem with the Session. Please try again.\n\n"));
+            String gson = g.toJson(new ErrorServerMessage("There was a problem with the Session. Please try again."));
             session.getRemote().sendString(gson);
         } catch (InvalidMoveException e) {
             String message = "";
             if(e.getMessage().contains("resign")) {
-                message = g.toJson(new ErrorServerMessage("\nObservers cannot resign.\n\n"));
+                message = g.toJson(new ErrorServerMessage("Observers cannot resign."));
             } else {
-                message = g.toJson(new ErrorServerMessage("\nThe game is already over.\n\n"));
+                message = g.toJson(new ErrorServerMessage("The game is already over."));
             }
             session.getRemote().sendString(message);
         }
@@ -152,16 +152,16 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 connections.broadcast(gameID, session, checkNotification);
             }
         } catch (DataAccessException ex){
-            String gson = g.toJson(new ErrorServerMessage("\nPlease input correct information\n\n"));
+            String gson = g.toJson(new ErrorServerMessage("Please input correct information"));
             session.getRemote().sendString(gson);
         } catch (IOException ex){
-            String gson = g.toJson(new ErrorServerMessage("\nThere was a problem with the Session. Please try again.\n\n"));
+            String gson = g.toJson(new ErrorServerMessage("There was a problem with the Session. Please try again."));
             session.getRemote().sendString(gson);
         } catch (InvalidMoveException ex) {
-            String gson = g.toJson(new ErrorServerMessage("\nYour move was invalid. Please try again.\n\n"));
+            String gson = g.toJson(new ErrorServerMessage(ex.getMessage()));
             session.getRemote().sendString(gson);
         } catch (CheckmateMoveException ex){
-            String gson = g.toJson(new ErrorServerMessage("\nYou are in checkmate and cannot move.\n\n"));
+            String gson = g.toJson(new ErrorServerMessage("You are in checkmate and cannot move."));
             session.getRemote().sendString(gson);
         }
     }

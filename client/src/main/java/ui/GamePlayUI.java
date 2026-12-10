@@ -60,7 +60,8 @@ public class GamePlayUI implements NotificationHandler {
         switch(serverMessage.getServerMessageType()){
             case NOTIFICATION:
                 NotificationServerMessage notiServerMessage = g.fromJson(gsonInformation,NotificationServerMessage.class);
-                System.out.println(notiServerMessage.getMessage());
+                String message = String.format("%s\n\n%s\n\n{In Game} >>> ",state.drawGame(),notiServerMessage.getMessage());
+                System.out.println(message);
                 break;
             case LOAD_GAME:
                 LoadServerMessage loadServerMessage = g.fromJson(gsonInformation, LoadServerMessage.class);
@@ -69,7 +70,8 @@ public class GamePlayUI implements NotificationHandler {
                 break;
             case ERROR:
                 ErrorServerMessage errorServerMessage = g.fromJson(gsonInformation, ErrorServerMessage.class);
-                System.out.println(errorServerMessage.getErrorMessage());
+                String errorMessage = String.format("%s\n\n{In Game} >> ",errorServerMessage.getErrorMessage());
+                System.out.println(errorMessage);
                 break;
         }
     }
@@ -113,6 +115,7 @@ public class GamePlayUI implements NotificationHandler {
             ChessMove move = new ChessMove(startPosition, endPosition, promotion);
             String authToken = facade.getAuthToken();
             ws.makeMove(authToken,gameData.gameID(),move);
+            state.setGame(state.getGameData());
             state.setMessage("");
         } catch (Exception ex){
             state.setMessage(ex.getMessage());
@@ -153,8 +156,17 @@ public class GamePlayUI implements NotificationHandler {
     private void resign(){
         try{
             GameData game = state.getGameData();
-            ws.resignGame(facade.getAuthToken(),game.gameID());
-            state.setMessage("");
+
+            Scanner scanner = new Scanner(System.in);
+            System.out.println("\n\nAre you sure you would like to resign?  ");
+            String line = scanner.nextLine().toLowerCase();
+
+            if(line.contains("yes")){
+                ws.resignGame(facade.getAuthToken(),game.gameID());
+                state.setMessage("You have resigned from the game.");
+            } else {
+                state.setMessage("Good luck as you continue the game!");
+            }
         } catch (Exception e){
             state.setMessage(e.getMessage());
         }

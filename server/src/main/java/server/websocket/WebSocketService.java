@@ -62,7 +62,7 @@ public class WebSocketService {
 
             ChessPiece checkPiece = game.getBoard().getPiece(move.getStartPosition());
             if(checkPiece!=null && getColor(username,gameData)!=checkPiece.getTeamColor()){
-                throw new InvalidMoveException("This move is illegal");
+                throw new InvalidMoveException("You cannot move the opposite team's pieces.");
             }
 
             game.makeMove(move);
@@ -75,6 +75,9 @@ public class WebSocketService {
         } catch (DataAccessException ex){
             throw new DataAccessException("Bad Inputs");
         } catch (InvalidMoveException e) {
+            if(e.getMessage().contains("opposite")){
+                throw new InvalidMoveException(e.getMessage());
+            }
             throw new InvalidMoveException("This move is illegal");
         }
     }
