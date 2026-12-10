@@ -197,8 +197,8 @@ public class GamePlayUI implements NotificationHandler {
             Collection<ChessMove> moves = game.validMoves(position);
             for (ChessMove move : moves){
                 state.highlightPiece(move.getEndPosition().getRow(),move.getEndPosition().getColumn());
-                state.highlightPiece(move.getStartPosition().getRow(),move.getStartPosition().getColumn());
             }
+            state.highlightPiece(position.getRow(), position.getColumn());
         } catch (Exception ex){
             state.setMessage(ex.getMessage());
         }
