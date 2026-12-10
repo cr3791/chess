@@ -143,14 +143,24 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             session.getRemote().sendString(gson);
             connections.broadcast(gameID, session, loadServer);
 
-            String checkmate = wsService.checkCheckmate(gameID);
-            if(checkmate!=null){
-                String checkMessage = String.format("%s is in checkmate!",checkmate);
+            String check = wsService.checkCheckmate(gameID);
+            if(check!=null){
+                String checkMessage = String.format("%s is in checkmate!",check);
                 var checkNotification = new NotificationServerMessage(checkMessage);
                 String checkGson = g.toJson(checkNotification);
                 session.getRemote().sendString(checkGson);
                 connections.broadcast(gameID, session, checkNotification);
+            } else {
+                check = wsService.checkCheck(gameID);
+                if(check!=null){
+                    String checkMessage = String.format("%s is in check!",check);
+                    var checkNotification = new NotificationServerMessage(checkMessage);
+                    String checkGson = g.toJson(checkNotification);
+                    session.getRemote().sendString(checkGson);
+                    connections.broadcast(gameID, session, checkNotification);
+                }
             }
+
         } catch (DataAccessException ex){
             String gson = g.toJson(new ErrorServerMessage("Please input correct information"));
             session.getRemote().sendString(gson);

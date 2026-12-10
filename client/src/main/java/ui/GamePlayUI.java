@@ -33,7 +33,9 @@ public class GamePlayUI implements NotificationHandler {
                 state.setMessage(help());
                 break;
             case "redraw":
-                state.setMessage("\nHere is the board!\n\n");
+                String board = state.drawGame();
+                String message = String.format("\nHere is the board!\n\n%s\n\n",board);
+                state.setMessage(message);
                 break;
             case "leave":
                 leave();
@@ -45,10 +47,12 @@ public class GamePlayUI implements NotificationHandler {
                 break;
             case "resign":
                 resign();
-                state.setLogIn(state.getUsername());
                 break;
             case "highlight":
                 highlight(inputs.get(1));
+                String highlightBoard = state.drawGame();
+                String highlightMessage = String.format("\nHere is the board!\n\n%s\n\n",highlightBoard);
+                state.setMessage(highlightMessage);
                 break;
             default:
                 state.setMessage("That command is not recognized. Try typing 'help' to see valid commands\n\n");
@@ -171,9 +175,10 @@ public class GamePlayUI implements NotificationHandler {
 
             if(line.contains("yes")){
                 ws.resignGame(facade.getAuthToken(),game.gameID());
-                state.setMessage("You have resigned from the game.");
+                state.setMessage("You have resigned from the game.\n\n");
+                state.setLogIn(state.getUsername());
             } else {
-                state.setMessage("Good luck as you continue the game!");
+                state.setMessage("Good luck as you continue the game!\n\n");
             }
         } catch (Exception e){
             state.setMessage(e.getMessage());

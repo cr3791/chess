@@ -128,9 +128,25 @@ public class WebSocketService {
             ChessGame game = gameData.game();
 
             if(game.isInCheckmate(ChessGame.TeamColor.BLACK)){
-                return "Black";
+                return gameData.blackUsername();
             } else if (game.isInCheckmate(ChessGame.TeamColor.WHITE)){
-                return "White";
+                return gameData.whiteUsername();
+            }
+            return null;
+        } catch (DataAccessException ex){
+            throw new DataAccessException("Bad Inputs");
+        }
+    }
+
+    public String checkCheck(int gameID) throws DataAccessException {
+        try{
+            GameData gameData = getGame(gameID);
+            ChessGame game = gameData.game();
+
+            if(game.isInCheck(ChessGame.TeamColor.BLACK)){
+                return gameData.blackUsername();
+            } else if (game.isInCheck(ChessGame.TeamColor.WHITE)){
+                return gameData.whiteUsername();
             }
             return null;
         } catch (DataAccessException ex){
