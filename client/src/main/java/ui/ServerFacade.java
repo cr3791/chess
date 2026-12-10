@@ -9,14 +9,13 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
-import java.util.HashMap;
 
 public class ServerFacade {
 
     private final HttpClient client = HttpClient.newHttpClient();
     private final String serverURL;
     private String authToken;
-    private static final Gson gSon = new Gson();
+    private static final Gson G = new Gson();
 
     public ServerFacade(int port) throws Exception{
         serverURL = "http://localhost:"+port;
@@ -27,7 +26,7 @@ public class ServerFacade {
         var request = buildRequest("POST", "/user", userData);
         var response = sendRequest(request);
         checkResponse(response);
-        AuthData authdata = gSon.fromJson(response.body(),AuthData.class);
+        AuthData authdata = G.fromJson(response.body(),AuthData.class);
         authToken = authdata.authToken();
         return authdata.username();
     }
@@ -36,7 +35,7 @@ public class ServerFacade {
         var request = buildRequest("POST","/session",userData);
         var response = sendRequest(request);
         checkResponse(response);
-        AuthData authdata = gSon.fromJson(response.body(),AuthData.class);
+        AuthData authdata = G.fromJson(response.body(),AuthData.class);
         authToken = authdata.authToken();
         return authdata.username();
     }
@@ -53,7 +52,7 @@ public class ServerFacade {
         var request = buildRequest("POST","/game",game);
         var response = sendRequest(request);
         checkResponse(response);
-        GameIdentifier gameID = gSon.fromJson(response.body(),GameIdentifier.class);
+        GameIdentifier gameID = G.fromJson(response.body(),GameIdentifier.class);
         return  gameID.gameID();
     }
 
@@ -86,7 +85,7 @@ public class ServerFacade {
         var request = buildRequest("GET","/game",null);
         var response = sendRequest(request);
         checkResponse(response);
-        GameList games = gSon.fromJson(response.body(),GameList.class);
+        GameList games = G.fromJson(response.body(),GameList.class);
         return games.games();
     }
 
@@ -119,7 +118,7 @@ public class ServerFacade {
 
     private static HttpRequest.BodyPublisher makeBody(Object body){
         if(body != null){
-            return HttpRequest.BodyPublishers.ofString(gSon.toJson(body));
+            return HttpRequest.BodyPublishers.ofString(G.toJson(body));
         } else {
             return HttpRequest.BodyPublishers.noBody();
         }

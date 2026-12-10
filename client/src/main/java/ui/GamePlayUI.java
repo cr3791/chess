@@ -160,7 +160,9 @@ public class GamePlayUI implements NotificationHandler {
 
             if(color==ChessGame.TeamColor.WHITE && position.getRow()==1){
                 return true;
-            } else return position.getRow() == 8;
+            } else {
+                return position.getRow() == 8;
+            }
         }
         return false;
     }
